@@ -276,6 +276,7 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
   logs.push({
     step: 'Étape 1',
     title: 'Attributs & Points d’Anarchy',
+    sourceRef: 'Guide Conv. A2 p. 2',
     details: [
       ...attrDetails,
       `Points d’Anarchy (${sr6.metatype}) : ${metaCfg.anarchyPoints}`,
@@ -537,6 +538,7 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
   logs.push({
     step: 'Étape 2',
     title: 'Compétences & Spécialisations',
+    sourceRef: 'Guide Conv. A2 p. 2–6',
     details: skillDetails,
   })
 
@@ -618,6 +620,7 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
   logs.push({
     step: 'Étapes 3–4',
     title: 'Mots-clés, Connaissances & Traits',
+    sourceRef: 'Guide Conv. A2 p. 6',
     details: [
       `5 mots-clés générés à partir du métatype et du rôle.`,
       `${sr6.qualities.filter((q) => q.type === 'avantage').length} avantage(s) proposé(s) en atouts, ${sr6.qualities.filter((q) => q.type === 'defaut').length} défaut(s) converti(s) en comportements.`,
@@ -650,6 +653,7 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
   logs.push({
     step: 'Étape 5',
     title: 'Armes & Armures',
+    sourceRef: 'Guide Conv. A2 p. 6 · SRA2 p. 142, 148',
     details: [
       `${sr6.weapons.length} arme(s) reprise(s) (ajuster VD/portée via le catalogue Anarchy 2.0 si besoin).`,
       ...sr6.armors.map(
@@ -740,6 +744,7 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
   logs.push({
     step: 'Étapes 6–11',
     title: 'Augmentations, Sorts, Équipement & Contacts',
+    sourceRef: 'Guide Conv. A2 p. 6–8',
     details: [
       `${sr6.augmentations.length} augmentation(s) convertie(s) en atouts (Essence recalculée selon Anarchy 2.0).`,
       `${spells.length} sort(s)/forme(s) complexe(s) repris.`,
@@ -816,6 +821,7 @@ export function convertSRAToAnarchy2(sra: SRACharacterInput): ConversionResult {
   logs.push({
     step: 'Étape 1',
     title: 'Attributs SRA → Anarchy 2.0',
+    sourceRef: 'Guide Conv. A2 p. 2',
     details: [
       `FOR ${a.FOR} → ${finalAttrs.FOR} | AGI ${a.AGI} → ${finalAttrs.AGI} | VOL ${a.VOL} → ${finalAttrs.VOL} | LOG ${a.LOG} → ${finalAttrs.LOG} | CHA ${a.CHA} → ${finalAttrs.CHA}`,
       `Points d’Anarchy (${sra.metatype}) : ${metaCfg.anarchyPoints}`,
@@ -951,6 +957,7 @@ export function convertSRAToAnarchy2(sra: SRACharacterInput): ConversionResult {
   logs.push({
     step: 'Étape 2',
     title: 'Compétences SRA → Anarchy 2.0',
+    sourceRef: 'Guide Conv. A2 p. 2–6',
     details: [
       ...skillDetails,
       ...(bonusSkillPointsFromEdgeOrLuck > 0
@@ -988,6 +995,7 @@ export function convertSRAToAnarchy2(sra: SRACharacterInput): ConversionResult {
     logs.push({
       step: 'Étape 7',
       title: 'Cyberdeck SRA',
+      sourceRef: 'Guide Conv. A2 p. 7',
       details: [
         `${sra.cyberdeck.name} : Firewall ${deck.firewall}, Attaque ${deck.attack} (LOG ${a.LOG}/2 + bonus ${sra.cyberdeck.matrixDamageBonus}).`,
       ],
@@ -1012,6 +1020,7 @@ export function convertSRAToAnarchy2(sra: SRACharacterInput): ConversionResult {
   logs.push({
     step: 'Étapes 5–11',
     title: 'Armure & Contacts SRA',
+    sourceRef: 'Guide Conv. A2 p. 6, 8',
     details: [
       `Armure : ${sra.armorBoxes} cases SRA → Armure ${armorRating} Anarchy 2.0.`,
       `${sra.contacts.length} contact(s) repris (${freeContactRRs} RR 1 Réseau offerte(s) par tranche de 2 contacts).`,

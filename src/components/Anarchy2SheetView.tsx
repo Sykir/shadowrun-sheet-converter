@@ -1,3 +1,4 @@
+import React, { useState } from 'react'
 import {
   BookOpen,
   Dices,
@@ -7,7 +8,6 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
 import {
   ANARCHY2_METATYPES,
   ANARCHY2_SKILL_TEMPLATES,
@@ -18,6 +18,7 @@ import {
   computeAnarchySkillPool,
   computeAnarchyWeaponDamage,
 } from '../engine/calculations'
+import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
 import type {
   Anarchy2Character,
@@ -28,6 +29,7 @@ import type {
   Metatype,
 } from '../types/shadowrun'
 import type { DiceRollPreset } from './DiceRollerModal'
+import { RuleRefBadge } from './RuleRefBadge'
 
 interface Anarchy2SheetViewProps {
   character: Anarchy2Character
@@ -68,6 +70,7 @@ export function Anarchy2SheetView({
   onOpenDice,
   onOpenCatalog,
 }: Anarchy2SheetViewProps) {
+  const { lang, t } = useI18n()
   const [newSpecSkillId, setNewSpecSkillId] = useState<string | null>(null)
   const [newSpecName, setNewSpecName] = useState('')
   const [newSpecAttr, setNewSpecAttr] = useState<AnarchyAttributeKey | ''>('')
@@ -206,13 +209,14 @@ export function Anarchy2SheetView({
   return (
     <div className="print-sheet space-y-6">
       {/* Header & Identity */}
-      <div className="print-card rounded-2xl border border-amber-500/30 bg-zinc-900/80 p-5">
+      <div className="print-card neon-amber rounded-2xl border border-amber-500/40 bg-zinc-900/80 p-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-zinc-950">
                 Anarchy 2.0
               </span>
+              <RuleRefBadge citation="SRA2 · Livre de base" />
               {character.sourceInfo && (
                 <span className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                   {character.sourceInfo}
@@ -224,8 +228,8 @@ export function Anarchy2SheetView({
               <input
                 value={character.name}
                 onChange={(e) => patch({ name: e.target.value })}
-                placeholder="Nom du Runner"
-                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-black tracking-tight text-amber-400 focus:border-amber-400 focus:outline-none"
+                placeholder="Runner"
+                className="neon-text-amber sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-black tracking-tight text-amber-400 focus:border-amber-400 focus:outline-none"
               />
               <select
                 value={character.metatype}
@@ -234,21 +238,21 @@ export function Anarchy2SheetView({
               >
                 {METATYPES.map((m) => (
                   <option key={m} value={m}>
-                    {m}
+                    {localizeMetatype(m, lang)}
                   </option>
                 ))}
               </select>
               <input
                 value={character.archetype}
                 onChange={(e) => patch({ archetype: e.target.value })}
-                placeholder="Archétype"
+                placeholder={t('archetype')}
                 className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-amber-400 focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
               <label className="flex items-center gap-1.5">
-                <span>Statut :</span>
+                <span>{t('status')} :</span>
                 <select
                   value={character.awakenedType}
                   onChange={(e) =>
@@ -256,14 +260,14 @@ export function Anarchy2SheetView({
                   }
                   className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs text-zinc-100"
                 >
-                  <option value="mundane">Standard (Non-éveillé)</option>
-                  <option value="eveille">Éveillé (Mage / Adepte)</option>
-                  <option value="emerge">Émergé (Technomancien)</option>
+                  <option value="mundane">{t('a2StatusMundane')}</option>
+                  <option value="eveille">{t('a2StatusAwakened')}</option>
+                  <option value="emerge">{t('a2StatusEmerged')}</option>
                 </select>
               </label>
 
               <label className="flex items-center gap-1.5">
-                <span>Nuyens :</span>
+                <span>{t('nuyen')} :</span>
                 <input
                   type="number"
                   value={character.nuyen}
@@ -274,8 +278,11 @@ export function Anarchy2SheetView({
               </label>
 
               <span>
-                Atouts : <strong className="text-zinc-200">{derived.totalAssetLevels} niv.</strong> (
-                {derived.totalAssetCost.toLocaleString('fr-FR')} ¥)
+                {t('assetsCount')} :{' '}
+                <strong className="text-zinc-200">
+                  {derived.totalAssetLevels} {t('level').toLowerCase()}.
+                </strong>{' '}
+                ({derived.totalAssetCost.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥)
               </span>
             </div>
           </div>
@@ -285,7 +292,7 @@ export function Anarchy2SheetView({
               onClick={onOpenCatalog}
               className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
             >
-              <BookOpen className="h-4 w-4" /> Catalogue
+              <BookOpen className="h-4 w-4" /> {t('btnCatalog')}
             </button>
             <button
               onClick={() =>
@@ -299,14 +306,14 @@ export function Anarchy2SheetView({
               onClick={() => window.print()}
               className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
             >
-              <Printer className="h-4 w-4" /> PDF / Imprimer
+              <Printer className="h-4 w-4" /> {t('btnPrintPdf')}
             </button>
           </div>
         </div>
 
         {/* Attributes Bar */}
         <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-7">
-          {ATTR_KEYS.map(({ key, label }) => {
+          {ATTR_KEYS.map(({ key }) => {
             const maxVal = metaCfg.maxAttributes[key]
             const val = character.attributes[key]
             return (
@@ -315,7 +322,7 @@ export function Anarchy2SheetView({
                 className="flex flex-col items-center rounded-xl border border-zinc-800 bg-zinc-950/90 p-3"
               >
                 <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  {label}
+                  {localizeAttr(key, lang)}
                 </span>
                 <input
                   type="number"
@@ -331,7 +338,7 @@ export function Anarchy2SheetView({
                     })
                   }
                   className={`mt-1 w-14 rounded-lg bg-transparent text-center text-2xl font-black focus:bg-zinc-900 focus:outline-none ${
-                    val > maxVal ? 'text-rose-400' : 'text-amber-400'
+                    val > maxVal ? 'text-rose-400' : 'neon-text-amber text-amber-400'
                   }`}
                 />
                 <span className="text-[10px] text-zinc-500">max {maxVal}</span>
@@ -393,7 +400,7 @@ export function Anarchy2SheetView({
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                Mots-clés
+                {t('a2Keywords')}
               </h2>
               <button
                 onClick={() => addListItem('keywords', 'Nouveau mot-clé')}
@@ -427,9 +434,12 @@ export function Anarchy2SheetView({
           {/* Compétences */}
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                Compétences (RD & RR)
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                  {t('a2SkillsTitle')}
+                </h2>
+                <RuleRefBadge citation="Guide Conv. A2 p. 2–6" />
+              </div>
               <div className="no-print flex gap-2 text-xs">
                 <button
                   onClick={() => toggleOptionalSkill('technomancie')}
@@ -474,7 +484,7 @@ export function Anarchy2SheetView({
                         <tr className="hover:bg-zinc-800/40">
                           <td className="py-1.5 pr-2 font-semibold text-zinc-100">
                             <div className="flex items-center gap-2">
-                              <span>{skill.name}</span>
+                              <span>{localizeSkill(skill.id, skill.name, lang)}</span>
                               <button
                                 onClick={() => {
                                   setNewSpecSkillId(newSpecSkillId === skill.id ? null : skill.id)
@@ -611,7 +621,12 @@ export function Anarchy2SheetView({
           {/* Armes */}
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">Armes</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                  {t('weapons')}
+                </h2>
+                <RuleRefBadge citation="SRA2 p. 142–152" />
+              </div>
               <button
                 onClick={() =>
                   patch({
@@ -691,9 +706,12 @@ export function Anarchy2SheetView({
           {/* Armures & Blessures */}
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                Armures, Seuils & Blessures
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                  {t('a2ArmorsWounds')}
+                </h2>
+                <RuleRefBadge citation="SRA2 p. 148–149" />
+              </div>
               <button
                 onClick={() =>
                   patch({
@@ -1090,8 +1108,9 @@ export function Anarchy2SheetView({
                       />
                     </label>
                     <span className="text-zinc-500">
-                      {asset.costNuyen.toLocaleString('fr-FR')} ¥
+                      {asset.costNuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                     </span>
+                    {asset.sourceRef && <RuleRefBadge citation={asset.sourceRef} />}
                   </div>
 
                   <textarea
@@ -1161,4 +1180,3 @@ export function Anarchy2SheetView({
   )
 }
 
-import React from 'react'

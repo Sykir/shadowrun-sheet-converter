@@ -12,12 +12,14 @@ import { useMemo, useState } from 'react'
 import { DIFFICULTY_TABLE, METATYPES } from '../data/rules'
 import { computeAnarchy2Derived } from '../engine/calculations'
 import { convertSR6ToAnarchy2, convertSRAToAnarchy2 } from '../engine/converter'
+import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import type {
   Anarchy2Character,
   Metatype,
   SR6Character,
   SRACharacterInput,
 } from '../types/shadowrun'
+import { RuleRefBadge } from './RuleRefBadge'
 
 interface ConverterViewProps {
   sr6Sheets: SR6Character[]
@@ -58,6 +60,7 @@ export function ConverterView({
   initialSR6Id,
   onSaveConverted,
 }: ConverterViewProps) {
+  const { lang, t } = useI18n()
   const [sourceMode, setSourceMode] = useState<'sr6' | 'sra'>('sr6')
   const [selectedSR6Id, setSelectedSR6Id] = useState<string>(
     initialSR6Id || sr6Sheets[0]?.id || '',
@@ -85,16 +88,16 @@ export function ConverterView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/30 bg-zinc-900/70 p-5 md:flex-row md:items-center">
+      <div className="neon-amber flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/35 bg-zinc-900/75 p-5 md:flex-row md:items-center">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight text-amber-400">
-            <ArrowRightLeft className="h-6 w-6" />
-            Convertisseur vers Anarchy 2.0
-          </h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Basé sur le guide officiel <em>Anarchy &amp; Shadowrun 2.0</em> : conversion mécanique
-            (Étapes 1–11) et calcul du budget de recréation PJ.
-          </p>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <h1 className="neon-text-amber flex items-center gap-2.5 text-2xl font-black tracking-tight text-amber-400">
+              <ArrowRightLeft className="h-6 w-6" />
+              {t('convTitle')}
+            </h1>
+            <RuleRefBadge citation="Guide Conv. A2 p. 1–11" />
+          </div>
+          <p className="mt-1 text-sm text-zinc-400">{t('convSubtitle')}</p>
         </div>
 
         <div className="flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
@@ -102,38 +105,37 @@ export function ConverterView({
             onClick={() => setSourceMode('sr6')}
             className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
               sourceMode === 'sr6'
-                ? 'bg-fuchsia-600 text-white'
+                ? 'bg-fuchsia-600 text-white neon-fuchsia'
                 : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
-            Depuis SR6
+            {t('convFromSR6')}
           </button>
           <button
             onClick={() => setSourceMode('sra')}
             className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
               sourceMode === 'sra'
-                ? 'bg-amber-500 text-zinc-950'
+                ? 'bg-amber-500 text-zinc-950 neon-amber'
                 : 'text-zinc-400 hover:text-zinc-200'
             }`}
           >
-            Depuis Anarchy 1.0 (SRA)
+            {t('convFromSRA')}
           </button>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* LEFT PANEL: Source selection or SRA form */}
+        {/* LEFT PANEL */}
         <div className="space-y-5 lg:col-span-5">
           {sourceMode === 'sr6' ? (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-4">
+            <div className="rounded-2xl border border-fuchsia-500/30 bg-zinc-900/75 p-5 space-y-4">
               <h2 className="text-sm font-black uppercase tracking-wider text-fuchsia-400">
-                1. Choisir une fiche SR6 source
+                {t('convStep1SR6')}
               </h2>
 
               {sr6Sheets.length === 0 ? (
                 <p className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-400">
-                  Aucune fiche SR6 enregistrée. Créez une fiche SR6 depuis « Mes Runners » pour la
-                  convertir ici.
+                  {t('convNoSR6')}
                 </p>
               ) : (
                 <>
@@ -144,7 +146,7 @@ export function ConverterView({
                   >
                     {sr6Sheets.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name} ({s.metatype} · {s.archetype})
+                        {s.name} ({localizeMetatype(s.metatype, lang)} · {s.archetype})
                       </option>
                     ))}
                   </select>
@@ -155,33 +157,37 @@ export function ConverterView({
                         <span className="font-bold text-zinc-200">{selectedSR6.name}</span>
                         <span className="text-zinc-400">
                           Karma {selectedSR6.karmaTotal} ·{' '}
-                          {selectedSR6.nuyen.toLocaleString('fr-FR')} ¥
+                          {selectedSR6.nuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                         </span>
                       </div>
-                      <div className="grid grid-cols-5 gap-1.5 text-center">
-                        {(['CON', 'AGI', 'REA', 'FOR', 'VOL', 'LOG', 'INT', 'CHA', 'ATOUT', 'MAG'] as const).map(
-                          (k) => (
-                            <div
-                              key={k}
-                              className="rounded border border-zinc-800 bg-zinc-900 py-1"
-                            >
-                              <div className="text-[10px] text-zinc-500">{k}</div>
-                              <div className="font-bold text-fuchsia-300">
-                                {selectedSR6.attributes[k]}
-                              </div>
+                      <div className="grid grid-cols-5 gap-1.5 text-center font-mono">
+                        {(
+                          ['CON', 'AGI', 'REA', 'FOR', 'VOL', 'LOG', 'INT', 'CHA', 'ATOUT', 'MAG'] as const
+                        ).map((k) => (
+                          <div
+                            key={k}
+                            className="rounded border border-zinc-800 bg-zinc-900 py-1"
+                          >
+                            <div className="text-[10px] text-zinc-500">
+                              {localizeAttr(k, lang)}
                             </div>
-                          ),
-                        )}
+                            <div className="font-bold text-fuchsia-300">
+                              {selectedSR6.attributes[k]}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                       <div className="text-[11px] text-zinc-400">
-                        Compétences actives :{' '}
+                        {t('convActiveSkills')}:{' '}
                         {selectedSR6.skills
                           .filter((s) => s.rating > 0)
                           .map(
                             (s) =>
-                              `${s.name} ${s.rating}${s.specialization ? ` (${s.specialization})` : ''}`,
+                              `${localizeSkill(s.id, s.name, lang)} ${s.rating}${
+                                s.specialization ? ` (${s.specialization})` : ''
+                              }`,
                           )
-                          .join(', ') || 'Aucune'}
+                          .join(', ') || '—'}
                       </div>
                     </div>
                   )}
@@ -189,17 +195,16 @@ export function ConverterView({
               )}
             </div>
           ) : (
-            /* SRA Input Form */
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 space-y-4">
+            <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/75 p-5 space-y-4">
               <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                1. Saisir le personnage Anarchy 1.0 (SRA)
+                {t('convStep1SRA')}
               </h2>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <input
                   value={sraInput.name}
                   onChange={(e) => setSraInput({ ...sraInput, name: e.target.value })}
-                  placeholder="Nom"
+                  placeholder="Nom / Name"
                   className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 font-bold text-zinc-100"
                 />
                 <select
@@ -211,18 +216,18 @@ export function ConverterView({
                 >
                   {METATYPES.map((m) => (
                     <option key={m} value={m}>
-                      {m}
+                      {localizeMetatype(m, lang)}
                     </option>
                   ))}
                 </select>
                 <input
                   value={sraInput.archetype}
                   onChange={(e) => setSraInput({ ...sraInput, archetype: e.target.value })}
-                  placeholder="Archétype"
+                  placeholder={t('archetype')}
                   className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-zinc-200"
                 />
                 <label className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5">
-                  <span className="text-zinc-400">Karma :</span>
+                  <span className="text-zinc-400">Karma:</span>
                   <input
                     type="number"
                     min={0}
@@ -238,11 +243,12 @@ export function ConverterView({
                 </label>
               </div>
 
-              {/* SRA Attributes */}
-              <div className="grid grid-cols-6 gap-1.5 text-center text-xs">
+              <div className="grid grid-cols-6 gap-1.5 text-center font-mono text-xs">
                 {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA', 'CHANCE'] as const).map((k) => (
                   <div key={k} className="rounded-lg border border-zinc-800 bg-zinc-950 p-1.5">
-                    <div className="text-[10px] font-bold text-zinc-500">{k}</div>
+                    <div className="text-[10px] font-bold text-zinc-500">
+                      {k === 'CHANCE' ? (lang === 'en' ? 'EDG' : 'CHA*') : localizeAttr(k, lang).slice(0, 3).toUpperCase()}
+                    </div>
                     <input
                       type="number"
                       min={1}
@@ -263,10 +269,9 @@ export function ConverterView({
                 ))}
               </div>
 
-              {/* SRA Skills */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-300">Compétences SRA</span>
+                  <span className="text-xs font-bold text-zinc-300">{t('skills')} SRA</span>
                   <button
                     onClick={() =>
                       setSraInput({
@@ -279,7 +284,7 @@ export function ConverterView({
                     }
                     className="flex items-center gap-1 text-xs text-amber-400 hover:underline"
                   >
-                    <Plus className="h-3.5 w-3.5" /> Compétence
+                    <Plus className="h-3.5 w-3.5" /> {t('btnAdd')}
                   </button>
                 </div>
                 {sraInput.skills.map((sk, idx) => (
@@ -318,7 +323,7 @@ export function ConverterView({
                         }
                         setSraInput({ ...sraInput, skills })
                       }}
-                      placeholder="Spés (virgule)"
+                      placeholder="Specs"
                       className="col-span-4 rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-zinc-300"
                     />
                     <button
@@ -336,10 +341,9 @@ export function ConverterView({
                 ))}
               </div>
 
-              {/* Armure & Cyberdeck SRA */}
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <label className="rounded-lg border border-zinc-800 bg-zinc-950 p-2">
-                  <span className="block text-[10px] text-zinc-500">Cases d’armure SRA</span>
+                  <span className="block text-[10px] text-zinc-500">{t('convArmorBoxes')}</span>
                   <input
                     type="number"
                     min={0}
@@ -347,13 +351,16 @@ export function ConverterView({
                     step={3}
                     value={sraInput.armorBoxes}
                     onChange={(e) =>
-                      setSraInput({ ...sraInput, armorBoxes: Math.max(0, Number(e.target.value) || 0) })
+                      setSraInput({
+                        ...sraInput,
+                        armorBoxes: Math.max(0, Number(e.target.value) || 0),
+                      })
                     }
                     className="mt-1 w-full bg-transparent font-bold text-cyan-300"
                   />
                 </label>
                 <label className="rounded-lg border border-zinc-800 bg-zinc-950 p-2">
-                  <span className="block text-[10px] text-zinc-500">Cyberdeck FW / Cases</span>
+                  <span className="block text-[10px] text-zinc-500">{t('convDeckLabel')}</span>
                   <div className="mt-1 flex gap-1.5">
                     <input
                       type="number"
@@ -393,15 +400,18 @@ export function ConverterView({
             </div>
           )}
 
-          {/* Table de conversion des difficultés */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
-            <h3 className="mb-2.5 text-xs font-black uppercase tracking-wider text-zinc-400">
-              Table des difficultés (Guide p. 1)
-            </h3>
+          {/* Difficulty Table */}
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">
+                {t('convDiffTable')}
+              </h3>
+              <RuleRefBadge citation="Guide Conv. A2 p. 1" />
+            </div>
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-zinc-800 text-[10px] uppercase text-zinc-500">
-                  <th className="py-1.5">Difficulté</th>
+                  <th className="py-1.5">{t('convDifficulty')}</th>
                   <th className="py-1.5 text-center">SR6</th>
                   <th className="py-1.5 text-center">SRA</th>
                   <th className="py-1.5 text-center text-amber-400">Anarchy 2.0</th>
@@ -421,77 +431,93 @@ export function ConverterView({
           </div>
         </div>
 
-        {/* RIGHT PANEL: Real-time preview + Recreation Budget + Logs */}
+        {/* RIGHT PANEL */}
         <div className="space-y-5 lg:col-span-7">
           {result && derivedPreview ? (
             <>
               {/* Recreation Budget Card */}
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5">
-                <div className="mb-2 flex items-center gap-2 text-emerald-300">
-                  <Calculator className="h-4 w-4" />
-                  <h2 className="text-sm font-black uppercase tracking-wider">
-                    Option recommandée PJ : Budget de recréation Anarchy 2.0
-                  </h2>
+              <div className="neon-cyan rounded-2xl border border-emerald-500/35 bg-emerald-950/20 p-5">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-emerald-300">
+                    <Calculator className="h-4 w-4" />
+                    <h2 className="text-sm font-black uppercase tracking-wider">
+                      {t('convRecBudgetTitle')}
+                    </h2>
+                  </div>
+                  <RuleRefBadge citation="Guide Conv. A2 p. 1–2" />
                 </div>
                 <p className="mb-3 text-xs text-zinc-300">
-                  Bonus d’expérience : <strong className="text-emerald-300">{result.recreationBudget.formulaText}</strong>
+                  {t('convExpBonus')}:{' '}
+                  <strong className="text-emerald-300">{result.recreationBudget.formulaText}</strong>
                 </p>
                 <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
-                    <div className="text-[11px] text-zinc-400">Ganger (base 300k ¥)</div>
+                    <div className="text-[11px] text-zinc-400">Ganger (300k ¥)</div>
                     <div className="mt-0.5 text-base font-black text-emerald-300">
-                      {result.recreationBudget.totalGanger.toLocaleString('fr-FR')} ¥
+                      {result.recreationBudget.totalGanger.toLocaleString(
+                        lang === 'en' ? 'en-US' : 'fr-FR',
+                      )}{' '}
+                      ¥
                     </div>
                   </div>
                   <div className="rounded-xl border border-emerald-500/40 bg-zinc-950/90 p-3">
-                    <div className="text-[11px] text-emerald-300">Runner (base 375k ¥)</div>
+                    <div className="text-[11px] text-emerald-300">Runner (375k ¥)</div>
                     <div className="mt-0.5 text-base font-black text-emerald-300">
-                      {result.recreationBudget.totalRunner.toLocaleString('fr-FR')} ¥
+                      {result.recreationBudget.totalRunner.toLocaleString(
+                        lang === 'en' ? 'en-US' : 'fr-FR',
+                      )}{' '}
+                      ¥
                     </div>
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
-                    <div className="text-[11px] text-zinc-400">Prime (base 450k ¥)</div>
+                    <div className="text-[11px] text-zinc-400">Prime (450k ¥)</div>
                     <div className="mt-0.5 text-base font-black text-emerald-300">
-                      {result.recreationBudget.totalPrime.toLocaleString('fr-FR')} ¥
+                      {result.recreationBudget.totalPrime.toLocaleString(
+                        lang === 'en' ? 'en-US' : 'fr-FR',
+                      )}{' '}
+                      ¥
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Converted Sheet Preview */}
-              <div className="rounded-2xl border border-amber-500/40 bg-zinc-900/80 p-5 space-y-4">
+              <div className="neon-amber rounded-2xl border border-amber-500/40 bg-zinc-900/80 p-5 space-y-4">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="flex items-center gap-2 text-lg font-black text-amber-400">
-                      <span>Aperçu Anarchy 2.0</span>
+                      <span>{t('convPreviewTitle')}</span>
                       <ArrowRight className="h-4 w-4" />
                       <span className="text-zinc-100">{result.character.name}</span>
                     </h2>
                     <p className="text-xs text-zinc-400">
-                      {result.character.metatype} · {result.character.archetype} · Points d’Anarchy :{' '}
-                      <strong className="text-amber-300">{result.character.anarchyPointsMax}</strong> ·
-                      Essence : <strong className="text-cyan-300">{derivedPreview.essence}</strong>
+                      {localizeMetatype(result.character.metatype, lang)} ·{' '}
+                      {result.character.archetype} · Anarchy:{' '}
+                      <strong className="text-amber-300">{result.character.anarchyPointsMax}</strong>{' '}
+                      · Essence: <strong className="text-cyan-300">{derivedPreview.essence}</strong>
                     </p>
                   </div>
 
                   <button
                     onClick={() => onSaveConverted(result.character)}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-black text-zinc-950 shadow-lg hover:bg-amber-400"
+                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-zinc-950 shadow-lg hover:brightness-110"
                   >
                     <Save className="h-4 w-4" />
-                    Enregistrer en fiche Anarchy 2.0
+                    {t('convSaveBtn')}
                   </button>
                 </div>
 
                 {/* Attributes */}
-                <div className="grid grid-cols-5 gap-2 text-center">
+                <div className="grid grid-cols-5 gap-2 text-center font-mono">
                   {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA'] as const).map((k) => (
                     <div
                       key={k}
                       className="rounded-xl border border-zinc-800 bg-zinc-950 py-2.5"
                     >
-                      <div className="text-[10px] font-bold uppercase text-zinc-500">{k}</div>
-                      <div className="text-xl font-black text-amber-400">
+                      <div className="text-[10px] font-bold uppercase text-zinc-500">
+                        {localizeAttr(k, lang)}
+                      </div>
+                      <div className="neon-text-amber text-xl font-black text-amber-400">
                         {result.character.attributes[k]}
                       </div>
                     </div>
@@ -502,8 +528,8 @@ export function ConverterView({
                   <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
                     <span>
-                      <strong>+{result.bonusSkillPointsFromEdgeOrLuck} point(s) de compétence libre(s)</strong>{' '}
-                      à répartir après enregistrement (compensation Atout/Chance &gt; 3).
+                      <strong>+{result.bonusSkillPointsFromEdgeOrLuck}</strong>{' '}
+                      {t('convBonusSkillsNotice')}
                     </span>
                   </div>
                 )}
@@ -511,7 +537,7 @@ export function ConverterView({
                 {/* Active skills preview */}
                 <div>
                   <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
-                    Compétences converties
+                    {t('convConvertedSkills')}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {result.character.skills
@@ -521,7 +547,7 @@ export function ConverterView({
                           key={s.id}
                           className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-200"
                         >
-                          <strong>{s.name}</strong>{' '}
+                          <strong>{localizeSkill(s.id, s.name, lang)}</strong>{' '}
                           <span className="font-black text-amber-400">{s.rating}</span>
                           {s.specializations.length > 0 && (
                             <span className="text-zinc-400">
@@ -534,21 +560,24 @@ export function ConverterView({
                   </div>
                 </div>
 
-                {/* Detailed step logs */}
+                {/* Detailed step logs with rulebook citations */}
                 <div className="space-y-2.5 border-t border-zinc-800 pt-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                    Journal détaillé de la conversion
+                    {t('convLogTitle')}
                   </h3>
                   {result.logs.map((entry, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 text-xs"
+                      className="rounded-xl border border-zinc-800 bg-zinc-950/75 p-3 text-xs"
                     >
-                      <div className="mb-1 flex items-center gap-2">
-                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                          {entry.step}
-                        </span>
-                        <span className="font-bold text-zinc-200">{entry.title}</span>
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                            {entry.step}
+                          </span>
+                          <span className="font-bold text-zinc-200">{entry.title}</span>
+                        </div>
+                        {entry.sourceRef && <RuleRefBadge citation={entry.sourceRef} />}
                       </div>
                       <ul className="space-y-0.5 pl-3 text-[11px] text-zinc-400">
                         {entry.details.map((d, i) => (

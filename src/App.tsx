@@ -5,6 +5,7 @@ import {
   Dices,
   Download,
   FileText,
+  Globe,
   Plus,
   Trash2,
   Upload,
@@ -17,6 +18,7 @@ import { ConverterView } from './components/ConverterView'
 import { DiceRollerModal, type DiceRollPreset } from './components/DiceRollerModal'
 import { SR6SheetView } from './components/SR6SheetView'
 import { createBlankAnarchy2Character, createBlankSR6Character } from './data/presets'
+import { localizeAttr, localizeMetatype, useI18n } from './i18n/translations'
 import {
   exportJsonFile,
   loadCharacters,
@@ -33,6 +35,7 @@ import type {
 type TabId = 'roster' | 'sheet' | 'converter' | 'catalog'
 
 export function App() {
+  const { lang, setLang, t } = useI18n()
   const [sheets, setSheets] = useState<CharacterSheet[]>(() => loadCharacters())
   const [activeTab, setActiveTab] = useState<TabId>('roster')
   const [activeSheetId, setActiveSheetId] = useState<string | null>(() => {
@@ -71,7 +74,7 @@ export function App() {
     const copy: CharacterSheet = {
       ...structuredClone(sheet),
       id: `${sheet.edition}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      name: `${sheet.name} (copie)`,
+      name: `${sheet.name} (${lang === 'en' ? 'copy' : 'copie'})`,
       updatedAt: new Date().toISOString(),
     }
     setSheets((prev) => [copy, ...prev])
@@ -107,16 +110,19 @@ export function App() {
       updatedAt: new Date().toISOString(),
     }
 
+    const displayName = lang === 'en' && item.nameEn ? item.nameEn : item.name
+    const displayEffect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
+
     if (item.section === 'sorts' || item.section === 'formes_complexes') {
       updated.spells = [
         ...updated.spells,
         {
           id: `sp_${Date.now()}`,
-          name: item.name,
+          name: displayName,
           kind: item.section === 'formes_complexes' ? 'forme_complexe' : 'sort',
           type: item.spellType || 'Sort',
           threshold: item.spellThreshold || '0',
-          effect: item.effect,
+          effect: `${displayEffect} [${item.sourceRef}]`,
         },
       ]
     } else if (item.section === 'armes' && item.damage) {
@@ -124,11 +130,11 @@ export function App() {
         ...updated.weapons,
         {
           id: `wpn_${Date.now()}`,
-          name: item.name,
+          name: displayName,
           category: 'Catalogue',
           damage: item.damage,
           ranges: item.ranges || '[OK/OK/Dés/–]',
-          notes: item.effect,
+          notes: `${displayEffect} [${item.sourceRef}]`,
         },
       ]
       if (item.level > 0) {
@@ -136,12 +142,13 @@ export function App() {
           ...updated.assets,
           {
             id: `as_${Date.now()}`,
-            name: item.name,
+            name: displayName,
             category: 'arme',
             level: item.level,
             costNuyen: item.costNuyen,
             essenceCost: item.essenceCost || 0,
-            description: item.effect,
+            description: displayEffect,
+            sourceRef: item.sourceRef,
             rrBonuses: item.rrBonuses,
           },
         ]
@@ -151,9 +158,9 @@ export function App() {
         ...updated.armors,
         {
           id: `arm_${Date.now()}`,
-          name: item.name,
+          name: displayName,
           rating: item.armorRating,
-          notes: item.effect,
+          notes: `${displayEffect} [${item.sourceRef}]`,
         },
       ]
       if (item.level > 0) {
@@ -161,12 +168,13 @@ export function App() {
           ...updated.assets,
           {
             id: `as_${Date.now()}`,
-            name: item.name,
+            name: displayName,
             category: 'armure',
             level: item.level,
             costNuyen: item.costNuyen,
             essenceCost: 0,
-            description: item.effect,
+            description: displayEffect,
+            sourceRef: item.sourceRef,
             rrBonuses: item.rrBonuses,
           },
         ]
@@ -176,12 +184,13 @@ export function App() {
         ...updated.assets,
         {
           id: `as_${Date.now()}`,
-          name: item.name,
+          name: displayName,
           category: item.assetCategory,
           level: item.level,
           costNuyen: item.costNuyen,
           essenceCost: item.essenceCost || 0,
-          description: item.effect,
+          description: displayEffect,
+          sourceRef: item.sourceRef,
           rrBonuses: item.rrBonuses,
           extraLightWound: item.extraLightWound,
           extraSevereWound: item.extraSevereWound,
@@ -201,13 +210,13 @@ export function App() {
       const text = await file.text()
       const imported = parseImportedSheets(text)
       if (imported.length === 0) {
-        setImportMessage('Aucune fiche Shadowrun valide trouvée dans ce fichier JSON.')
+        setImportMessage(t('importNone'))
       } else {
         setSheets((prev) => [...imported, ...prev])
-        setImportMessage(`${imported.length} fiche(s) importée(s) avec succès.`)
+        setImportMessage(`${imported.length} ${t('importSuccess')}`)
       }
     } catch {
-      setImportMessage('Erreur de lecture du fichier JSON.')
+      setImportMessage(t('importError'))
     } finally {
       e.target.value = ''
       setTimeout(() => setImportMessage(null), 4000)
@@ -219,23 +228,36 @@ export function App() {
   )
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="cyber-bg min-h-screen text-zinc-100">
+      {/* Animated Cyber Grid & Scanlines */}
+      <div className="cyber-grid pointer-events-none fixed inset-0 z-0" />
+      <div className="cyber-scanlines pointer-events-none fixed inset-0 z-0" />
+
+      {/* Cosmopolitan Neon Ticker */}
+      <div className="no-print relative z-40 overflow-hidden border-b border-cyan-500/20 bg-zinc-950/90 py-1 font-mono text-[10px] tracking-[0.22em] text-cyan-300/80">
+        <div className="cyber-marquee">
+          <span className="pr-8">{t('tickerText')}</span>
+          <span className="pr-8">{t('tickerText')}</span>
+        </div>
+      </div>
+
       {/* Top Navbar */}
-      <header className="no-print sticky top-0 z-40 border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <button
             onClick={() => setActiveTab('roster')}
-            className="flex items-center gap-2.5 text-left"
+            className="cyber-glitch-hover flex items-center gap-3 text-left"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 font-black text-zinc-950 shadow-lg shadow-amber-500/20">
+            <div className="animate-neon-pulse flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/60 bg-gradient-to-br from-amber-400 to-orange-500 font-black text-zinc-950">
               SR
             </div>
             <div>
-              <div className="text-sm font-black tracking-tight text-zinc-100">
-                SHADOWRUN <span className="text-amber-400">ANARCHY 2.0</span>
+              <div className="text-sm font-black tracking-wider text-zinc-100">
+                SHADOWRUN{' '}
+                <span className="neon-text-amber text-amber-400">ANARCHY 2.0</span>
               </div>
-              <div className="text-[10px] font-medium uppercase tracking-widest text-zinc-500">
-                Fiches SR6 / Anarchy &amp; Convertisseur
+              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-cyan-400/80">
+                {t('brandSubtitle')}
               </div>
             </div>
           </button>
@@ -245,11 +267,11 @@ export function App() {
               onClick={() => setActiveTab('roster')}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 activeTab === 'roster'
-                  ? 'bg-zinc-800 text-amber-400'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                  ? 'border border-amber-500/40 bg-amber-500/15 text-amber-300 neon-amber'
+                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
               }`}
             >
-              <Users className="h-4 w-4" /> Mes Runners ({sheets.length})
+              <Users className="h-4 w-4" /> {t('navRoster')} ({sheets.length})
             </button>
 
             <button
@@ -257,85 +279,113 @@ export function App() {
               disabled={!activeSheet}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition disabled:opacity-40 ${
                 activeTab === 'sheet'
-                  ? 'bg-zinc-800 text-amber-400'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                  ? 'border border-cyan-500/40 bg-cyan-500/15 text-cyan-300 neon-cyan'
+                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
               }`}
             >
               <FileText className="h-4 w-4" />
-              {activeSheet ? activeSheet.name : 'Fiche active'}
+              {activeSheet ? activeSheet.name : t('navActiveSheet')}
             </button>
 
             <button
               onClick={() => setActiveTab('converter')}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 activeTab === 'converter'
-                  ? 'bg-amber-500 text-zinc-950'
+                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 neon-amber'
                   : 'text-zinc-300 hover:bg-zinc-900 hover:text-amber-300'
               }`}
             >
-              <ArrowRightLeft className="h-4 w-4" /> Convertisseur
+              <ArrowRightLeft className="h-4 w-4" /> {t('navConverter')}
             </button>
 
             <button
               onClick={() => setActiveTab('catalog')}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
                 activeTab === 'catalog'
-                  ? 'bg-zinc-800 text-amber-400'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                  ? 'border border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-300 neon-fuchsia'
+                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
               }`}
             >
-              <BookOpen className="h-4 w-4" /> Catalogue A2
+              <BookOpen className="h-4 w-4" /> {t('navCatalog')}
             </button>
 
             <button
               onClick={() => setDiceOpen(true)}
-              className="ml-1 flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
+              className="ml-1 flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500 hover:text-zinc-950 neon-amber"
             >
-              <Dices className="h-4 w-4" /> Dés
+              <Dices className="h-4 w-4" /> {t('navDice')}
             </button>
+
+            {/* FR / EN Language Switcher */}
+            <div className="ml-1 flex items-center rounded-lg border border-cyan-500/30 bg-zinc-900/90 p-0.5 font-mono text-[11px]">
+              <Globe className="mx-1.5 h-3.5 w-3.5 text-cyan-400" />
+              <button
+                onClick={() => setLang('fr')}
+                className={`rounded px-2 py-1 font-bold transition ${
+                  lang === 'fr'
+                    ? 'bg-cyan-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-100'
+                }`}
+              >
+                FR
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`rounded px-2 py-1 font-bold transition ${
+                  lang === 'en'
+                    ? 'bg-cyan-500 text-zinc-950'
+                    : 'text-zinc-400 hover:text-zinc-100'
+                }`}
+              >
+                EN
+              </button>
+            </div>
           </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6">
         {activeTab === 'roster' && (
           <div className="space-y-6">
             {/* Hero / Actions */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 p-6 md:flex-row md:items-center">
+            <div className="neon-amber flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-zinc-900/90 via-zinc-950/95 to-fuchsia-950/25 p-6 md:flex-row md:items-center">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-zinc-100">
-                  Gestionnaire de Runners <span className="text-amber-400">SR6 &amp; Anarchy 2.0</span>
+                <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400">
+                  <span>● MATRIX LINK ONLINE</span>
+                  <span className="text-zinc-600">|</span>
+                  <span className="text-fuchsia-400">SEATTLE · NEO-TOKYO · PARIS</span>
+                </div>
+                <h1 className="text-2xl font-black tracking-tight text-zinc-100 sm:text-3xl">
+                  {t('heroTitlePrefix')}{' '}
+                  <span className="neon-text-amber text-amber-400">SR6 &amp; Anarchy 2.0</span>
                 </h1>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Créez, gérez et convertissez vos fiches de personnage 100 % hors-ligne (sauvegarde
-                  locale + JSON + PDF).
-                </p>
+                <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">{t('heroSubtitle')}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => handleCreate('anarchy2')}
-                  className="flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-black text-zinc-950 hover:bg-amber-400"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:brightness-110"
                 >
-                  <Plus className="h-4 w-4" /> Fiche Anarchy 2.0
+                  <Plus className="h-4 w-4" /> {t('btnNewA2')}
                 </button>
                 <button
                   onClick={() => handleCreate('sr6')}
-                  className="flex items-center gap-1.5 rounded-xl bg-fuchsia-600 px-4 py-2.5 text-xs font-black text-white hover:bg-fuchsia-500"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-fuchsia-600/25 transition hover:brightness-110"
                 >
-                  <Plus className="h-4 w-4" /> Fiche SR6
+                  <Plus className="h-4 w-4" /> {t('btnNewSR6')}
                 </button>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
+                  className="flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-zinc-900/90 px-3.5 py-2.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400 hover:bg-cyan-500/10"
                 >
-                  <Upload className="h-4 w-4" /> Importer JSON
+                  <Upload className="h-4 w-4" /> {t('btnImportJson')}
                 </button>
                 <button
                   onClick={() => exportJsonFile(sheets, 'shadowrun_runners_backup.json')}
-                  className="flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
+                  className="flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900/90 px-3.5 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
                 >
-                  <Download className="h-4 w-4" /> Tout exporter
+                  <Download className="h-4 w-4" /> {t('btnExportAll')}
                 </button>
                 <input
                   ref={fileInputRef}
@@ -348,7 +398,7 @@ export function App() {
             </div>
 
             {importMessage && (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300">
+              <div className="neon-cyan rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300">
                 {importMessage}
               </div>
             )}
@@ -357,8 +407,11 @@ export function App() {
             <div className="flex items-center gap-2">
               {(
                 [
-                  ['all', `Tous (${sheets.length})`],
-                  ['anarchy2', `Anarchy 2.0 (${sheets.filter((s) => s.edition === 'anarchy2').length})`],
+                  ['all', `${t('filterAll')} (${sheets.length})`],
+                  [
+                    'anarchy2',
+                    `Anarchy 2.0 (${sheets.filter((s) => s.edition === 'anarchy2').length})`,
+                  ],
                   ['sr6', `Shadowrun 6e (${sr6Sheets.length})`],
                 ] as const
               ).map(([key, label]) => (
@@ -367,8 +420,8 @@ export function App() {
                   onClick={() => setEditionFilter(key)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     editionFilter === key
-                      ? 'bg-zinc-100 text-zinc-950'
-                      : 'border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-cyan-400 text-zinc-950 shadow-md shadow-cyan-500/30'
+                      : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
                   }`}
                 >
                   {label}
@@ -381,10 +434,10 @@ export function App() {
               {filteredSheets.map((sheet) => (
                 <div
                   key={sheet.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+                  className={`group flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-xs transition duration-200 hover:-translate-y-0.5 ${
                     sheet.edition === 'anarchy2'
-                      ? 'border-amber-500/30 bg-zinc-900/70 hover:border-amber-400/60'
-                      : 'border-fuchsia-500/30 bg-zinc-900/70 hover:border-fuchsia-400/60'
+                      ? 'border-amber-500/35 bg-zinc-900/75 hover:border-amber-400 hover:shadow-[0_0_24px_rgba(245,158,11,0.22)]'
+                      : 'border-fuchsia-500/35 bg-zinc-900/75 hover:border-fuchsia-400 hover:shadow-[0_0_24px_rgba(217,70,239,0.22)]'
                   }`}
                 >
                   <div>
@@ -398,20 +451,25 @@ export function App() {
                       >
                         {sheet.edition === 'anarchy2' ? 'Anarchy 2.0' : 'SR6'}
                       </span>
-                      <span className="text-[11px] text-zinc-500">{sheet.metatype}</span>
+                      <span className="font-mono text-[11px] text-cyan-300/80">
+                        {localizeMetatype(sheet.metatype, lang)}
+                      </span>
                     </div>
-                    <h3 className="text-lg font-black text-zinc-100">{sheet.name}</h3>
+                    <h3 className="text-lg font-black text-zinc-100 group-hover:text-white">
+                      {sheet.name}
+                    </h3>
                     <p className="text-xs text-zinc-400">{sheet.archetype || 'Shadowrunner'}</p>
 
-                    <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                    <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
                       {sheet.edition === 'anarchy2' ? (
                         <>
                           {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA'] as const).map((k) => (
                             <span
                               key={k}
-                              className="rounded bg-zinc-950 px-2 py-0.5 text-zinc-300"
+                              className="rounded border border-zinc-800 bg-zinc-950/90 px-2 py-0.5 text-zinc-300"
                             >
-                              {k} <strong className="text-amber-400">{sheet.attributes[k]}</strong>
+                              {localizeAttr(k, lang).slice(0, 3).toUpperCase()}{' '}
+                              <strong className="text-amber-400">{sheet.attributes[k]}</strong>
                             </span>
                           ))}
                         </>
@@ -421,9 +479,9 @@ export function App() {
                             (k) => (
                               <span
                                 key={k}
-                                className="rounded bg-zinc-950 px-1.5 py-0.5 text-zinc-300"
+                                className="rounded border border-zinc-800 bg-zinc-950/90 px-1.5 py-0.5 text-zinc-300"
                               >
-                                {k}{' '}
+                                {localizeAttr(k, lang)}{' '}
                                 <strong className="text-fuchsia-400">{sheet.attributes[k]}</strong>
                               </span>
                             ),
@@ -433,22 +491,22 @@ export function App() {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 border-t border-zinc-800 pt-3">
+                  <div className="mt-5 flex items-center gap-2 border-t border-zinc-800/80 pt-3">
                     <button
                       onClick={() => {
                         setActiveSheetId(sheet.id)
                         setActiveTab('sheet')
                       }}
-                      className="flex-1 rounded-lg bg-zinc-800 py-2 text-xs font-bold text-zinc-100 hover:bg-zinc-700"
+                      className="flex-1 rounded-lg border border-zinc-700 bg-zinc-800/90 py-2 text-xs font-bold text-zinc-100 transition hover:border-cyan-400/60 hover:bg-zinc-800"
                     >
-                      Ouvrir la fiche
+                      {t('btnOpenSheet')}
                     </button>
 
                     {sheet.edition === 'sr6' && (
                       <button
                         onClick={() => handleConvertFromSR6Sheet(sheet)}
-                        title="Convertir vers Anarchy 2.0"
-                        className="rounded-lg bg-amber-500/20 p-2 text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
+                        title={t('tooltipConvert')}
+                        className="rounded-lg border border-amber-500/40 bg-amber-500/15 p-2 text-amber-300 transition hover:bg-amber-500 hover:text-zinc-950"
                       >
                         <ArrowRightLeft className="h-4 w-4" />
                       </button>
@@ -456,16 +514,16 @@ export function App() {
 
                     <button
                       onClick={() => handleDuplicate(sheet)}
-                      title="Dupliquer"
-                      className="rounded-lg bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
+                      title={t('tooltipDuplicate')}
+                      className="rounded-lg bg-zinc-800 p-2 text-zinc-400 transition hover:text-zinc-100"
                     >
                       <Copy className="h-4 w-4" />
                     </button>
 
                     <button
                       onClick={() => handleDelete(sheet.id)}
-                      title="Supprimer"
-                      className="rounded-lg bg-zinc-800 p-2 text-zinc-500 hover:text-rose-400"
+                      title={t('tooltipDelete')}
+                      className="rounded-lg bg-zinc-800 p-2 text-zinc-500 transition hover:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -476,8 +534,9 @@ export function App() {
           </div>
         )}
 
-        {activeTab === 'sheet' && activeSheet && (
-          activeSheet.edition === 'anarchy2' ? (
+        {activeTab === 'sheet' &&
+          activeSheet &&
+          (activeSheet.edition === 'anarchy2' ? (
             <Anarchy2SheetView
               character={activeSheet}
               onChange={updateSheet}
@@ -491,8 +550,7 @@ export function App() {
               onOpenDice={handleOpenDice}
               onConvertToAnarchy2={handleConvertFromSR6Sheet}
             />
-          )
-        )}
+          ))}
 
         {activeTab === 'converter' && (
           <ConverterView

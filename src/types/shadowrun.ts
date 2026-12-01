@@ -154,6 +154,7 @@ export interface AnarchyAsset {
   costNuyen: number
   essenceCost: number // positif, ex: 1 ou 0.5 (soustrait de 6)
   description: string
+  sourceRef?: string
   rrBonuses?: AnarchyRRBonus[]
   extraLightWound?: number
   extraSevereWound?: number
@@ -282,6 +283,7 @@ export type CharacterSheet = SR6Character | Anarchy2Character
 export interface ConversionLogEntry {
   step: string
   title: string
+  sourceRef?: string
   details: string[]
   warnings?: string[]
 }
@@ -307,6 +309,7 @@ export interface ConversionResult {
 export interface CatalogItem {
   id: string
   name: string
+  nameEn?: string
   section:
     | 'traits'
     | 'armes'
@@ -333,6 +336,8 @@ export interface CatalogItem {
   spellType?: string
   spellThreshold?: string
   effect: string
+  effectEn?: string
+  sourceRef: string
   rrBonuses?: AnarchyRRBonus[]
   extraLightWound?: number
   extraSevereWound?: number

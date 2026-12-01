@@ -8,9 +8,11 @@ import {
 } from 'lucide-react'
 import { METATYPES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
+import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
 import type { Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
 import type { DiceRollPreset } from './DiceRollerModal'
+import { RuleRefBadge } from './RuleRefBadge'
 
 interface SR6SheetViewProps {
   character: SR6Character
@@ -39,6 +41,7 @@ export function SR6SheetView({
   onOpenDice,
   onConvertToAnarchy2,
 }: SR6SheetViewProps) {
+  const { lang, t } = useI18n()
   const derived = computeSR6Derived(character)
 
   const patch = (partial: Partial<SR6Character>) => {
@@ -52,17 +55,19 @@ export function SR6SheetView({
   return (
     <div className="print-sheet space-y-6">
       {/* Header */}
-      <div className="print-card rounded-2xl border border-fuchsia-500/30 bg-zinc-900/80 p-5">
+      <div className="print-card neon-fuchsia rounded-2xl border border-fuchsia-500/40 bg-zinc-900/80 p-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="flex-1 space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-fuchsia-600 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white">
                 Shadowrun 6e
               </span>
+              <RuleRefBadge citation="SR6 · Livre de base" />
               <span className="text-xs text-zinc-400">
-                Init : <strong className="text-zinc-200">{derived.initiativeBase} + 1D6</strong> ·
-                SD : <strong className="text-cyan-300">{derived.defenseRating}</strong> ·
-                Essence : <strong className="text-cyan-300">{derived.essence}</strong>
+                Init: <strong className="text-zinc-200">{derived.initiativeBase} + 1D6</strong> ·
+                {lang === 'en' ? 'DR' : 'SD'}:{' '}
+                <strong className="text-cyan-300">{derived.defenseRating}</strong> · Essence:{' '}
+                <strong className="text-cyan-300">{derived.essence}</strong>
               </span>
             </div>
 
@@ -70,8 +75,8 @@ export function SR6SheetView({
               <input
                 value={character.name}
                 onChange={(e) => patch({ name: e.target.value })}
-                placeholder="Nom du Runner"
-                className="sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-black text-fuchsia-400 focus:border-fuchsia-400 focus:outline-none"
+                placeholder="Runner"
+                className="neon-text-fuchsia sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-black text-fuchsia-400 focus:border-fuchsia-400 focus:outline-none"
               />
               <select
                 value={character.metatype}
@@ -80,14 +85,14 @@ export function SR6SheetView({
               >
                 {METATYPES.map((m) => (
                   <option key={m} value={m}>
-                    {m}
+                    {localizeMetatype(m, lang)}
                   </option>
                 ))}
               </select>
               <input
                 value={character.archetype}
                 onChange={(e) => patch({ archetype: e.target.value })}
-                placeholder="Archétype"
+                placeholder={t('archetype')}
                 className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-200"
               />
             </div>
@@ -150,10 +155,10 @@ export function SR6SheetView({
           <div className="no-print flex flex-wrap gap-2">
             <button
               onClick={() => onConvertToAnarchy2(character)}
-              className="flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-black text-zinc-950 shadow hover:bg-amber-400"
+              className="neon-amber flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-2 text-xs font-black text-zinc-950 shadow hover:brightness-110"
             >
               <ArrowRightLeft className="h-4 w-4" />
-              Convertir → Anarchy 2.0
+              {t('sr6ConvertBtn')}
             </button>
             <button
               onClick={() =>
@@ -174,12 +179,14 @@ export function SR6SheetView({
 
         {/* Attributes */}
         <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-11">
-          {SR6_ATTRS.map(({ key, label }) => (
+          {SR6_ATTRS.map(({ key }) => (
             <div
               key={key}
               className="flex flex-col items-center rounded-xl border border-zinc-800 bg-zinc-950 p-2.5"
             >
-              <span className="text-[11px] font-bold uppercase text-zinc-400">{label}</span>
+              <span className="font-mono text-[11px] font-bold uppercase text-zinc-400">
+                {localizeAttr(key, lang)}
+              </span>
               <input
                 type="number"
                 min={key === 'MAG' || key === 'RES' ? 0 : 1}
@@ -303,7 +310,9 @@ export function SR6SheetView({
                     )
                     return (
                       <tr key={sk.id} className="hover:bg-zinc-800/30">
-                        <td className="py-1.5 font-semibold text-zinc-100">{sk.name}</td>
+                        <td className="py-1.5 font-semibold text-zinc-100">
+                          {localizeSkill(sk.id, sk.name, lang)}
+                        </td>
                         <td className="py-1.5 text-center">
                           <input
                             type="number"
