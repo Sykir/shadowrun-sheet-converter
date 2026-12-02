@@ -78,7 +78,12 @@ export function createBlankAnarchy2Character(): Anarchy2Character {
 export function getInitialDemoCharacters(): CharacterSheet[] {
   // 1. Exemple SR6 prêt à être converti vers Anarchy 2.0
   const sr6Skills = createDefaultSR6Skills()
-  const setSR6 = (id: string, rating: number, specialization?: string, expertise?: string) => {
+  const setSR6 = (
+    id: string,
+    rating: number,
+    specialization?: string,
+    expertise?: boolean | string,
+  ) => {
     const sk = sr6Skills.find((s) => s.id === id)
     if (sk) {
       sk.rating = rating
@@ -86,11 +91,11 @@ export function getInitialDemoCharacters(): CharacterSheet[] {
       sk.expertise = expertise
     }
   }
-  setSR6('armes_a_feu', 6, 'Pistolets', 'Mitraillettes')
+  setSR6('armes_a_feu', 6, 'Pistolets lourds', true)
   setSR6('athletisme', 4, 'Sprint')
   setSR6('combat_rapproche', 5, 'Armes tranchantes')
   setSR6('furtivite', 4, 'Discrétion')
-  setSR6('perception', 4, 'Visuel')
+  setSR6('perception', 4, 'Visuelle')
   setSR6('pilotage', 2, 'Véhicules terrestres')
   setSR6('influence', 2, 'Intimidation')
 

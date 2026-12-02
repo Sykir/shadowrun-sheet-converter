@@ -14,7 +14,7 @@ import {
   detectArchetypeProfile,
   getArchetypeMeta,
 } from '../data/archetypes'
-import { METATYPES } from '../data/rules'
+import { METATYPES, SR6_SKILL_ATTRIBUTES, SR6_SKILL_TEMPLATES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
 import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
@@ -431,11 +431,26 @@ export function SR6SheetView({
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
                   {orderedSkills.map((sk) => {
+                    const tpl = SR6_SKILL_TEMPLATES.find((t) => t.id === sk.id)
+                    const linkedAttrs = tpl
+                      ? [tpl.attribute, ...(tpl.secondaryAttributes || [])]
+                      : [sk.attribute]
+                    const otherAttrs = SR6_SKILL_ATTRIBUTES.filter(
+                      (a) => !linkedAttrs.includes(a),
+                    )
+                    const officialSpecs = tpl?.specializations || []
+                    const hasCustomSpec =
+                      Boolean(sk.specialization) &&
+                      !officialSpecs.includes(sk.specialization!)
+
                     const attrVal = character.attributes[sk.attribute] || 0
                     const pool = Math.max(
                       1,
                       attrVal + sk.rating - derived.totalWoundPenalty,
                     )
+                    const hasSpec = Boolean(sk.specialization)
+                    const isMastered = Boolean(sk.expertise)
+                    const specBonus = isMastered ? 3 : hasSpec ? 2 : 0
                     const isPriority = profileMeta.prioritySkillsSR6.includes(sk.id)
                     return (
                       <tr
@@ -468,44 +483,139 @@ export function SR6SheetView({
                             className="font-mono-num w-12 rounded border border-zinc-800 bg-zinc-950 py-0.5 text-center font-bold text-zinc-100"
                           />
                         </td>
-                        <td className="py-1.5 text-center text-zinc-400">{sk.attribute}</td>
+                        <td className="py-1.5 text-center">
+                          <select
+                            aria-label={`${sk.name} — ${lang === 'en' ? 'Linked attribute' : 'Attribut lié'}`}
+                            value={sk.attribute}
+                            onChange={(e) =>
+                              patch({
+                                skills: character.skills.map((x) =>
+                                  x.id === sk.id
+                                    ? {
+                                        ...x,
+                                        attribute: e.target.value as Exclude<SR6AttributeKey, 'ATOUT'>,
+                                      }
+                                    : x,
+                                ),
+                              })
+                            }
+                            className={`font-mono-num rounded border px-1 py-0.5 text-[11px] font-bold focus:outline-none ${
+                              linkedAttrs.length > 1
+                                ? 'border-cyan-500/40 bg-zinc-950 text-cyan-300'
+                                : 'border-zinc-800 bg-zinc-950 text-zinc-300'
+                            }`}
+                            title={
+                              linkedAttrs.length > 1
+                                ? `${lang === 'en' ? 'Associated attributes' : 'Attributs associés'} : ${linkedAttrs.join(' / ')}`
+                                : undefined
+                            }
+                          >
+                            <optgroup label={lang === 'en' ? 'Associated' : 'Associés'}>
+                              {linkedAttrs.map((a) => (
+                                <option key={a} value={a}>
+                                  {localizeAttr(a, lang)}
+                                  {tpl && a === tpl.attribute ? '' : ' *'}
+                                </option>
+                              ))}
+                            </optgroup>
+                            <optgroup label={lang === 'en' ? 'Other' : 'Autres'}>
+                              {otherAttrs.map((a) => (
+                                <option key={a} value={a}>
+                                  {localizeAttr(a, lang)}
+                                </option>
+                              ))}
+                            </optgroup>
+                          </select>
+                        </td>
                         <td className="py-1.5">
-                          <div className="flex gap-1.5">
-                            <input
+                          <div className="flex items-center gap-2">
+                            <select
+                              aria-label={`${sk.name} — Spécialisation`}
                               value={sk.specialization || ''}
-                              onChange={(e) =>
+                              onChange={(e) => {
+                                const nextSpec = e.target.value
                                 patch({
                                   skills: character.skills.map((x) =>
-                                    x.id === sk.id ? { ...x, specialization: e.target.value } : x,
+                                    x.id === sk.id
+                                      ? {
+                                          ...x,
+                                          specialization: nextSpec,
+                                          expertise: nextSpec ? Boolean(x.expertise) : false,
+                                        }
+                                      : x,
                                   ),
                                 })
+                              }}
+                              className="min-w-0 flex-1 rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-200 focus:border-cyan-400 focus:outline-none"
+                            >
+                              <option value="">—</option>
+                              {officialSpecs.map((sp) => (
+                                <option key={sp} value={sp}>
+                                  {sp}
+                                </option>
+                              ))}
+                              {hasCustomSpec && (
+                                <option value={sk.specialization}>{sk.specialization}</option>
+                              )}
+                            </select>
+                            <label
+                              className={`flex shrink-0 items-center gap-1 text-[11px] ${
+                                hasSpec ? 'cursor-pointer text-amber-300' : 'cursor-not-allowed text-zinc-600'
+                              }`}
+                              title={
+                                lang === 'en'
+                                  ? 'Mastering (+3 dice instead of +2)'
+                                  : 'Maîtrise (+3 dés au lieu de +2)'
                               }
-                              placeholder="Spé (+2)"
-                              className="w-1/2 rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-200 placeholder:text-zinc-600"
-                            />
-                            <input
-                              value={sk.expertise || ''}
-                              onChange={(e) =>
-                                patch({
-                                  skills: character.skills.map((x) =>
-                                    x.id === sk.id ? { ...x, expertise: e.target.value } : x,
-                                  ),
-                                })
-                              }
-                              placeholder="Maîtrise (+3)"
-                              className="w-1/2 rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[11px] text-zinc-200 placeholder:text-zinc-600"
-                            />
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isMastered}
+                                disabled={!hasSpec}
+                                onChange={(e) =>
+                                  patch({
+                                    skills: character.skills.map((x) =>
+                                      x.id === sk.id ? { ...x, expertise: e.target.checked } : x,
+                                    ),
+                                  })
+                                }
+                                className="h-3.5 w-3.5 accent-amber-400"
+                              />
+                              <span className="font-mono-num">
+                                {lang === 'en' ? 'Master' : 'Maîtr.'}
+                              </span>
+                            </label>
                           </div>
                         </td>
-                        <td className="font-mono-num py-1.5 text-center font-black text-fuchsia-400">{pool}</td>
+                        <td className="font-mono-num py-1.5 text-center font-black text-fuchsia-400">
+                          {pool}
+                          {specBonus > 0 && (
+                            <span
+                              className={`ml-0.5 text-[10px] font-bold ${
+                                isMastered ? 'text-amber-300' : 'text-cyan-300'
+                              }`}
+                            >
+                              +{specBonus}
+                            </span>
+                          )}
+                        </td>
                         <td className="no-print py-1.5 text-right">
                           <button
                             onClick={() =>
                               onOpenDice({
                                 mode: 'sr6',
-                                label: `${sk.name}${sk.specialization ? ` (${sk.specialization})` : ''}`,
-                                pool: sk.specialization ? pool + 2 : pool,
+                                label: `${sk.name}${
+                                  sk.specialization
+                                    ? ` (${sk.specialization}${isMastered ? ' · Maîtrise +3' : ' · Spé +2'})`
+                                    : ''
+                                }`,
+                                pool: pool + specBonus,
                               })
+                            }
+                            title={
+                              specBonus > 0
+                                ? `${pool} + ${specBonus} = ${pool + specBonus} ${lang === 'en' ? 'dice' : 'dés'}`
+                                : undefined
                             }
                             className="cyber-press inline-flex items-center rounded bg-zinc-800 px-2 py-1 text-fuchsia-300 transition-[background-color,color] duration-150 hover:bg-fuchsia-600 hover:text-white"
                           >

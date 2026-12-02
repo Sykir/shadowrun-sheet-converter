@@ -272,30 +272,223 @@ export const ANARCHY2_SKILL_TEMPLATES: Array<{
   },
 ]
 
-export const SR6_SKILL_TEMPLATES: Array<{
+export const SR6_SKILL_ATTRIBUTES: Array<Exclude<SR6AttributeKey, 'ATOUT'>> = [
+  'CON',
+  'AGI',
+  'REA',
+  'FOR',
+  'VOL',
+  'LOG',
+  'INT',
+  'CHA',
+  'MAG',
+  'RES',
+]
+
+export interface SR6SkillTemplate {
   id: string
   name: string
   attribute: Exclude<SR6AttributeKey, 'ATOUT'>
-}> = [
-  { id: 'armes_a_feu', name: 'Armes à feu', attribute: 'AGI' },
-  { id: 'armes_exotiques', name: 'Armes exotiques', attribute: 'AGI' },
-  { id: 'astral', name: 'Astral', attribute: 'INT' },
-  { id: 'athletisme', name: 'Athlétisme', attribute: 'AGI' },
-  { id: 'biotech', name: 'Biotech', attribute: 'LOG' },
-  { id: 'combat_rapproche', name: 'Combat rapproché', attribute: 'AGI' },
-  { id: 'conjuration', name: 'Conjuration', attribute: 'MAG' },
-  { id: 'electronique', name: 'Électronique', attribute: 'LOG' },
-  { id: 'enchantement', name: 'Enchantement', attribute: 'MAG' },
-  { id: 'escroquerie', name: 'Escroquerie', attribute: 'CHA' },
-  { id: 'furtivite', name: 'Furtivité', attribute: 'AGI' },
-  { id: 'influence', name: 'Influence', attribute: 'CHA' },
-  { id: 'ingenierie', name: 'Ingénierie', attribute: 'LOG' },
-  { id: 'perception', name: 'Perception', attribute: 'INT' },
-  { id: 'pilotage', name: 'Pilotage', attribute: 'REA' },
-  { id: 'piratage', name: 'Piratage', attribute: 'LOG' },
-  { id: 'plein_air', name: 'Plein air', attribute: 'INT' },
-  { id: 'sorcellerie', name: 'Sorcellerie', attribute: 'MAG' },
-  { id: 'technomancie', name: 'Technomancie', attribute: 'RES' },
+  secondaryAttributes?: Array<Exclude<SR6AttributeKey, 'ATOUT'>>
+  specializations: string[]
+}
+
+export const SR6_SKILL_TEMPLATES: SR6SkillTemplate[] = [
+  {
+    id: 'armes_a_feu',
+    name: 'Armes à feu',
+    attribute: 'AGI',
+    specializations: [
+      'Canons d’assaut',
+      'Fusils',
+      'Mitraillettes',
+      'Mitrailleuses',
+      'Pistolets automatiques',
+      'Pistolets de poche',
+      'Pistolets légers',
+      'Pistolets lourds',
+      'Shotguns',
+      'Tasers',
+    ],
+  },
+  {
+    id: 'armes_exotiques',
+    name: 'Armes exotiques',
+    attribute: 'AGI',
+    specializations: [
+      'Arbalètes',
+      'Arcs',
+      'Armes de jet',
+      'Fouets monofilament',
+      'Sarbacanes',
+      'Autre arme exotique',
+    ],
+  },
+  {
+    id: 'astral',
+    name: 'Astral',
+    attribute: 'INT',
+    secondaryAttributes: ['VOL'],
+    specializations: [
+      'Combat astral',
+      'États émotionnels',
+      'Signatures astrales',
+      'Types d’esprit',
+    ],
+  },
+  {
+    id: 'athletisme',
+    name: 'Athlétisme',
+    attribute: 'AGI',
+    secondaryAttributes: ['FOR'],
+    specializations: [
+      'Archerie',
+      'Escalade',
+      'Gymnastique',
+      'Lancer',
+      'Natation',
+      'Saut',
+      'Sprint',
+      'Vol',
+    ],
+  },
+  {
+    id: 'biotech',
+    name: 'Biotech',
+    attribute: 'LOG',
+    secondaryAttributes: ['INT'],
+    specializations: [
+      'Biotechnologie',
+      'Cybertechnologie',
+      'Médecine',
+      'Premiers soins',
+    ],
+  },
+  {
+    id: 'combat_rapproche',
+    name: 'Combat rapproché',
+    attribute: 'AGI',
+    specializations: [
+      'Armes contondantes',
+      'Armes tranchantes',
+      'Combat à mains nues',
+    ],
+  },
+  {
+    id: 'conjuration',
+    name: 'Conjuration',
+    attribute: 'MAG',
+    specializations: ['Bannissement', 'Invocation'],
+  },
+  {
+    id: 'electronique',
+    name: 'Électronique',
+    attribute: 'LOG',
+    secondaryAttributes: ['INT'],
+    specializations: ['Informatique', 'Logiciels', 'Matériel électronique'],
+  },
+  {
+    id: 'enchantement',
+    name: 'Enchantement',
+    attribute: 'MAG',
+    specializations: ['Alchimie', 'Création d’artefact', 'Désenchantement'],
+  },
+  {
+    id: 'escroquerie',
+    name: 'Escroquerie',
+    attribute: 'CHA',
+    specializations: ['Comédie', 'Déguisement', 'Imposture', 'Représentation'],
+  },
+  {
+    id: 'furtivite',
+    name: 'Furtivité',
+    attribute: 'AGI',
+    specializations: ['Camouflage', 'Discrétion', 'Escamotage'],
+  },
+  {
+    id: 'influence',
+    name: 'Influence',
+    attribute: 'CHA',
+    secondaryAttributes: ['LOG'],
+    specializations: [
+      'Enseignement',
+      'Étiquette',
+      'Intimidation',
+      'Leadership',
+      'Négociation',
+    ],
+  },
+  {
+    id: 'ingenierie',
+    name: 'Ingénierie',
+    attribute: 'LOG',
+    secondaryAttributes: ['INT', 'AGI'],
+    specializations: [
+      'Armes de véhicule',
+      'Armurerie',
+      'Crochetage',
+      'Démolition',
+      'Mécanique aéronautique',
+      'Mécanique automobile',
+      'Mécanique industrielle',
+      'Mécanique nautique',
+    ],
+  },
+  {
+    id: 'perception',
+    name: 'Perception',
+    attribute: 'INT',
+    secondaryAttributes: ['LOG'],
+    specializations: [
+      'Auditive',
+      'Tactile',
+      'Visuelle',
+      'Déserts',
+      'Forêts',
+      'Milieux urbains',
+    ],
+  },
+  {
+    id: 'pilotage',
+    name: 'Pilotage',
+    attribute: 'REA',
+    specializations: [
+      'Véhicules aériens',
+      'Véhicules aquatiques',
+      'Véhicules terrestres',
+    ],
+  },
+  {
+    id: 'piratage',
+    name: 'Piratage',
+    attribute: 'LOG',
+    specializations: ['Cybercombat', 'Guerre électronique', 'Hacking'],
+  },
+  {
+    id: 'plein_air',
+    name: 'Plein air',
+    attribute: 'INT',
+    specializations: [
+      'Orientation',
+      'Pistage',
+      'Survie',
+      'Déserts',
+      'Forêts',
+      'Milieux urbains',
+    ],
+  },
+  {
+    id: 'sorcellerie',
+    name: 'Sorcellerie',
+    attribute: 'MAG',
+    specializations: ['Contresort', 'Lancement de sorts', 'Magie rituelle'],
+  },
+  {
+    id: 'technomancie',
+    name: 'Technomancie',
+    attribute: 'RES',
+    specializations: ['Compilation', 'Décompilation', 'Inscription'],
+  },
 ]
 
 export function createDefaultAnarchy2Skills(includeOptional = false): AnarchySkill[] {

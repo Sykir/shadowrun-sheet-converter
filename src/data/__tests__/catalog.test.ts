@@ -109,3 +109,35 @@ describe('Aides de jeu SR6 & Tarot du Sixième Monde', () => {
     }
   })
 })
+
+describe('Compétences SR6 (attributs multiples & spécialisations p. 98)', () => {
+  it('définit les spécialisations p. 98 et les attributs secondaires officiels', () => {
+    expect(SR6_SKILL_TEMPLATES).toHaveLength(19)
+    for (const tpl of SR6_SKILL_TEMPLATES) {
+      expect(tpl.specializations.length, `Spécialisations manquantes pour ${tpl.id}`).toBeGreaterThan(0)
+    }
+
+    const biotech = SR6_SKILL_TEMPLATES.find((s) => s.id === 'biotech')
+    expect(biotech?.attribute).toBe('LOG')
+    expect(biotech?.secondaryAttributes).toContain('INT')
+
+    const engineering = SR6_SKILL_TEMPLATES.find((s) => s.id === 'ingenierie')
+    expect(engineering?.secondaryAttributes).toEqual(['INT', 'AGI'])
+
+    const astral = SR6_SKILL_TEMPLATES.find((s) => s.id === 'astral')
+    expect(astral?.secondaryAttributes).toContain('VOL')
+  })
+
+  it('supporte expertise booléenne et attribut secondaire lors de la conversion SR6 -> SRA2', () => {
+    const sheet = SR6_OFFICIAL_ARCHETYPES[0].build()
+    const biotech = sheet.skills.find((s) => s.id === 'biotech')
+    if (biotech) {
+      biotech.attribute = 'INT'
+      biotech.rating = 4
+      biotech.specialization = 'Premiers soins'
+      biotech.expertise = true
+    }
+    const converted = convertSR6ToAnarchy2(sheet)
+    expect(converted.character.edition).toBe('anarchy2')
+  })
+})

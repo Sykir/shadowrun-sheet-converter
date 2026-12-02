@@ -166,7 +166,10 @@ function getSR6SkillScore(
   if (!sk || sk.rating <= 0) return 0
   if (!specKeywords || specKeywords.length === 0) return sk.rating
 
-  const charSpecs = [sk.specialization, sk.expertise]
+  const charSpecs = [
+    sk.specialization,
+    typeof sk.expertise === 'string' ? sk.expertise : undefined,
+  ]
     .filter((v): v is string => Boolean(v && v.trim()))
     .map(norm)
 
@@ -472,9 +475,10 @@ export function convertSR6ToAnarchy2(sr6: SR6Character): ConversionResult {
 
   // Connaissances issues de spécialisations SR6 spécifiques (guide p. 4-6)
   for (const sk of sr6.skills) {
-    const sp = norm(`${sk.specialization || ''} ${sk.expertise || ''}`)
+    const expStr = typeof sk.expertise === 'string' ? sk.expertise : ''
+    const sp = norm(`${sk.specialization || ''} ${expStr}`)
     if (sk.id === 'influence' && (sp.includes('enseignement') || sp.includes('leadership'))) {
-      extraKnowledgeFromSkills.push(sk.specialization || sk.expertise || 'Leadership')
+      extraKnowledgeFromSkills.push(sk.specialization || expStr || 'Leadership')
     }
     if (sk.id === 'ingenierie' && sp.includes('armurerie')) {
       extraKnowledgeFromSkills.push('Armurerie')

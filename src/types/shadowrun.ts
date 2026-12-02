@@ -33,7 +33,7 @@ export interface SR6Skill {
   attribute: Exclude<SR6AttributeKey, 'ATOUT'>
   rating: number
   specialization?: string
-  expertise?: string
+  expertise?: boolean | string
 }
 
 export interface SR6Weapon {
