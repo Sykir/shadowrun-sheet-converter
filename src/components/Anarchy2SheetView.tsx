@@ -352,8 +352,12 @@ export function Anarchy2SheetView({
   return (
     <div className="print-sheet space-y-6">
       {/* Header & Identity */}
-      <div className="print-card neon-amber rounded-2xl border border-amber-500/40 bg-zinc-900/80 p-5">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+      <div className="print-card cyber-panel cyber-chamfer neon-amber relative overflow-hidden border-amber-500/40 p-5">
+        <div
+          aria-hidden="true"
+          className="cyber-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-400/10 to-transparent"
+        />
+        <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="flex-1 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-zinc-950">
@@ -372,7 +376,7 @@ export function Anarchy2SheetView({
                 value={character.name}
                 onChange={(e) => patch({ name: e.target.value })}
                 placeholder="Runner"
-                className="neon-text-amber sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-black tracking-tight text-amber-400 focus:border-amber-400 focus:outline-none"
+                className="font-display neon-text-amber sm:col-span-2 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xl font-bold uppercase tracking-wide text-amber-400 focus:border-amber-400 focus:outline-none"
               />
               <select
                 value={character.metatype}
@@ -415,17 +419,17 @@ export function Anarchy2SheetView({
                   type="number"
                   value={character.nuyen}
                   onChange={(e) => patch({ nuyen: Number(e.target.value) || 0 })}
-                  className="w-28 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-right font-semibold text-amber-300"
+                  className="font-mono-num w-28 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-right font-semibold text-amber-300"
                 />
                 <span>¥</span>
               </label>
 
               <span>
                 {t('assetsCount')} :{' '}
-                <strong className="text-zinc-200">
+                <strong className="font-mono-num text-zinc-200">
                   {derived.totalAssetLevels} {t('level').toLowerCase()}.
                 </strong>{' '}
-                ({derived.totalAssetCost.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥)
+                (<span className="font-mono-num">{derived.totalAssetCost.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥</span>)
               </span>
             </div>
           </div>
@@ -433,7 +437,7 @@ export function Anarchy2SheetView({
           <div className="no-print flex flex-wrap gap-2">
             <button
               onClick={onOpenCatalog}
-              className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
+              className="cyber-press flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 transition-[background-color,color] duration-150 hover:bg-amber-500 hover:text-zinc-950"
             >
               <BookOpen className="h-4 w-4" /> {t('btnCatalog')}
             </button>
@@ -441,13 +445,13 @@ export function Anarchy2SheetView({
               onClick={() =>
                 exportJsonFile(character, `${character.name.replace(/\s+/g, '_')}_anarchy2.json`)
               }
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
+              className="cyber-press flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700"
             >
               <Download className="h-4 w-4" /> JSON
             </button>
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700"
+              className="cyber-press flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700"
             >
               <Printer className="h-4 w-4" /> {t('btnPrintPdf')}
             </button>
@@ -455,7 +459,7 @@ export function Anarchy2SheetView({
         </div>
 
         {/* Attributes Bar */}
-        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-7">
+        <div className="relative z-10 mt-5 grid grid-cols-3 gap-3 sm:grid-cols-7">
           {ATTR_KEYS.map(({ key }) => {
             const maxVal = metaCfg.maxAttributes[key]
             const val = character.attributes[key]
@@ -480,11 +484,11 @@ export function Anarchy2SheetView({
                       },
                     })
                   }
-                  className={`mt-1 w-14 rounded-lg bg-transparent text-center text-2xl font-black focus:bg-zinc-900 focus:outline-none ${
+                  className={`font-mono-num mt-1 w-14 rounded-lg bg-transparent text-center text-2xl font-black focus:bg-zinc-900 focus:outline-none ${
                     val > maxVal ? 'text-rose-400' : 'neon-text-amber text-amber-400'
                   }`}
                 />
-                <span className="text-[10px] text-zinc-500">max {maxVal}</span>
+                <span className="font-mono-num text-[10px] text-zinc-500">max {maxVal}</span>
               </div>
             )
           })}
@@ -499,23 +503,23 @@ export function Anarchy2SheetView({
                 onClick={() =>
                   patch({ anarchyPointsCurrent: Math.max(0, character.anarchyPointsCurrent - 1) })
                 }
-                className="no-print h-6 w-6 rounded bg-zinc-900 text-xs font-bold text-zinc-300 hover:bg-zinc-800"
+                className="cyber-press no-print h-6 w-6 rounded bg-zinc-900 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-800"
               >
                 -
               </button>
-              <span className="w-8 text-center text-2xl font-black text-amber-400">
+              <span className="font-mono-num w-8 text-center text-2xl font-black text-amber-400">
                 {character.anarchyPointsCurrent}
               </span>
               <button
                 onClick={() =>
                   patch({ anarchyPointsCurrent: character.anarchyPointsCurrent + 1 })
                 }
-                className="no-print h-6 w-6 rounded bg-zinc-900 text-xs font-bold text-zinc-300 hover:bg-zinc-800"
+                className="cyber-press no-print h-6 w-6 rounded bg-zinc-900 text-xs font-bold text-zinc-300 transition-colors hover:bg-zinc-800"
               >
                 +
               </button>
             </div>
-            <span className="text-[10px] text-amber-300/70">base {character.anarchyPointsMax}</span>
+            <span className="font-mono-num text-[10px] text-amber-300/70">base {character.anarchyPointsMax}</span>
           </div>
 
           {/* Essence */}
@@ -524,7 +528,7 @@ export function Anarchy2SheetView({
               Essence
             </span>
             <span
-              className={`mt-1 text-2xl font-black ${
+              className={`font-mono-num mt-1 text-2xl font-black ${
                 derived.essence <= 1 ? 'text-rose-400' : 'text-cyan-400'
               }`}
             >
@@ -535,15 +539,15 @@ export function Anarchy2SheetView({
         </div>
 
         {/* Archetype View Switcher */}
-        <div className="no-print mt-4 flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3">
-          <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+        <div className="no-print relative z-10 mt-4 flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3">
+          <span className="font-mono-num mr-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
             {lang === 'en' ? 'Sheet View:' : 'Vue archétype :'}
           </span>
           {ARCHETYPE_PROFILES.map((p) => (
             <button
               key={p.id}
               onClick={() => patch({ displayProfile: p.id as ArchetypeProfile })}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+              className={`cyber-press rounded-full px-2.5 py-1 text-[11px] font-bold transition-[background-color,border-color,color] duration-150 ${
                 activeProfile === p.id
                   ? 'bg-cyan-400 text-zinc-950 shadow-sm shadow-cyan-500/30'
                   : 'border border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
@@ -567,14 +571,14 @@ export function Anarchy2SheetView({
         {/* LEFT COLUMN (7 cols) */}
         <div className="space-y-6 lg:col-span-7">
           {/* Mots-clés */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+          <div className="print-card cyber-panel rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                 {t('a2Keywords')}
               </h2>
               <button
                 onClick={() => addListItem('keywords', 'Nouveau mot-clé')}
-                className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                className="cyber-press no-print flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
               >
                 <Plus className="h-3.5 w-3.5" /> Ajouter
               </button>
@@ -592,7 +596,7 @@ export function Anarchy2SheetView({
                   />
                   <button
                     onClick={() => removeListItem('keywords', idx)}
-                    className="no-print text-zinc-600 hover:text-rose-400"
+                    className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -602,10 +606,10 @@ export function Anarchy2SheetView({
           </div>
 
           {/* Compétences */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+          <div className="print-card cyber-panel rounded-2xl p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   {t('a2SkillsTitle')}
                 </h2>
                 <RuleRefBadge citation="Guide Conv. A2 p. 2–6" />
@@ -613,7 +617,7 @@ export function Anarchy2SheetView({
               <div className="no-print flex gap-2 text-xs">
                 <button
                   onClick={() => toggleOptionalSkill('technomancie')}
-                  className={`rounded-md border px-2 py-1 ${
+                  className={`cyber-press rounded-md border px-2 py-1 transition-colors ${
                     character.skills.some((s) => s.id === 'technomancie')
                       ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-300'
                       : 'border-zinc-700 bg-zinc-950 text-zinc-400'
@@ -623,7 +627,7 @@ export function Anarchy2SheetView({
                 </button>
                 <button
                   onClick={() => toggleOptionalSkill('enchantement')}
-                  className={`rounded-md border px-2 py-1 ${
+                  className={`cyber-press rounded-md border px-2 py-1 transition-colors ${
                     character.skills.some((s) => s.id === 'enchantement')
                       ? 'border-violet-500/50 bg-violet-500/20 text-violet-300'
                       : 'border-zinc-700 bg-zinc-950 text-zinc-400'
@@ -666,7 +670,7 @@ export function Anarchy2SheetView({
                                   setNewSpecAttr('')
                                 }}
                                 title="Ajouter une spécialisation"
-                                className="no-print rounded p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-amber-400"
+                                className="cyber-press no-print rounded p-0.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-amber-400"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
@@ -679,14 +683,14 @@ export function Anarchy2SheetView({
                               max={8}
                               value={skill.rating}
                               onChange={(e) => updateSkillRating(skill.id, Number(e.target.value) || 0)}
-                              className="w-12 rounded border border-zinc-800 bg-zinc-950 py-0.5 text-center font-bold text-zinc-100 focus:border-amber-400 focus:outline-none"
+                              className="font-mono-num w-12 rounded border border-zinc-800 bg-zinc-950 py-0.5 text-center font-bold text-zinc-100 focus:border-amber-400 focus:outline-none"
                             />
                           </td>
                           <td className="py-1.5 text-center text-zinc-400">{base.attribute}</td>
-                          <td className="py-1.5 text-center font-black text-amber-400">
+                          <td className="font-mono-num py-1.5 text-center font-black text-amber-400">
                             {base.dicePool}
                           </td>
-                          <td className="py-1.5 text-center font-bold text-emerald-400">
+                          <td className="font-mono-num py-1.5 text-center font-bold text-emerald-400">
                             {base.rr > 0 ? base.rr : ''}
                             {base.conditionalRR > 0 ? ` (${base.conditionalRR})` : ''}
                           </td>
@@ -700,7 +704,7 @@ export function Anarchy2SheetView({
                                   rr: base.rr,
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
+                              className="cyber-press inline-flex items-center gap-1 rounded bg-zinc-800 px-2 py-1 text-[11px] font-semibold text-amber-300 transition-[background-color,color] duration-150 hover:bg-amber-500 hover:text-zinc-950"
                             >
                               <Dices className="h-3 w-3" />
                             </button>
@@ -716,7 +720,7 @@ export function Anarchy2SheetView({
                                   <span>({spec.name} +{spec.bonus ?? 2})</span>
                                   <button
                                     onClick={() => removeSpecialization(skill.id, spec.id)}
-                                    className="no-print text-zinc-600 hover:text-rose-400"
+                                    className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                   </button>
@@ -724,10 +728,10 @@ export function Anarchy2SheetView({
                               </td>
                               <td className="py-1 text-center text-zinc-600">—</td>
                               <td className="py-1 text-center text-zinc-400">{sp.attribute}</td>
-                              <td className="py-1 text-center font-bold text-amber-300">
+                              <td className="font-mono-num py-1 text-center font-bold text-amber-300">
                                 {sp.dicePool}
                               </td>
-                              <td className="py-1 text-center font-bold text-emerald-400">
+                              <td className="font-mono-num py-1 text-center font-bold text-emerald-400">
                                 {sp.rr > 0 ? sp.rr : ''}
                                 {sp.conditionalRR > 0 ? ` (${sp.conditionalRR})` : ''}
                               </td>
@@ -741,7 +745,7 @@ export function Anarchy2SheetView({
                                       rr: sp.rr,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1 rounded bg-zinc-800/80 px-2 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
+                                  className="cyber-press inline-flex items-center gap-1 rounded bg-zinc-800/80 px-2 py-0.5 text-[11px] font-semibold text-amber-300 transition-[background-color,color] duration-150 hover:bg-amber-500 hover:text-zinc-950"
                                 >
                                   <Dices className="h-3 w-3" />
                                 </button>
@@ -776,7 +780,7 @@ export function Anarchy2SheetView({
                                 </select>
                                 <button
                                   onClick={() => addSpecialization(skill.id)}
-                                  className="rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-zinc-950"
+                                  className="cyber-press rounded bg-amber-500 px-2.5 py-1 text-xs font-bold text-zinc-950"
                                 >
                                   Ajouter
                                 </button>
@@ -793,10 +797,10 @@ export function Anarchy2SheetView({
           </div>
 
           {/* Armes */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+          <div className="print-card cyber-panel rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   {t('weapons')}
                 </h2>
                 <RuleRefBadge citation="SRA2 p. 142–152" />
@@ -810,7 +814,7 @@ export function Anarchy2SheetView({
                       title: lang === 'en' ? 'Weapons Library' : 'Bibliothèque d’armes',
                     })
                   }
-                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                  className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
                 >
                   <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
                 </button>
@@ -829,7 +833,7 @@ export function Anarchy2SheetView({
                       ],
                     })
                   }
-                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
                 </button>
@@ -862,9 +866,9 @@ export function Anarchy2SheetView({
                       })
                     }
                     title="VD (ex: 5, F+1)"
-                    className="col-span-2 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center font-bold text-amber-300"
+                    className="font-mono-num col-span-2 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center font-bold text-amber-300"
                   />
-                  <span className="col-span-2 text-center text-[11px] text-zinc-400">
+                  <span className="font-mono-num col-span-2 text-center text-[11px] text-zinc-400">
                     {computeAnarchyWeaponDamage(w.damage, character.attributes.FOR)}
                   </span>
                   <input
@@ -876,13 +880,13 @@ export function Anarchy2SheetView({
                         ),
                       })
                     }
-                    className="col-span-2 bg-transparent text-center font-mono text-[11px] text-zinc-300 focus:outline-none"
+                    className="font-mono-num col-span-2 bg-transparent text-center text-[11px] text-zinc-300 focus:outline-none"
                   />
                   <button
                     onClick={() =>
                       patch({ weapons: character.weapons.filter((x) => x.id !== w.id) })
                     }
-                    className="no-print col-span-1 flex justify-end text-zinc-600 hover:text-rose-400"
+                    className="cyber-press no-print col-span-1 flex justify-end text-zinc-600 transition-colors hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -892,10 +896,10 @@ export function Anarchy2SheetView({
           </div>
 
           {/* Armures & Blessures */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+          <div className="print-card cyber-panel rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   {t('a2ArmorsWounds')}
                 </h2>
                 <RuleRefBadge citation="SRA2 p. 148–149" />
@@ -909,7 +913,7 @@ export function Anarchy2SheetView({
                       title: lang === 'en' ? 'Armor Library' : 'Bibliothèque d’armures',
                     })
                   }
-                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                  className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
                 >
                   <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
                 </button>
@@ -922,7 +926,7 @@ export function Anarchy2SheetView({
                       ],
                     })
                   }
-                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
                 </button>
@@ -960,13 +964,13 @@ export function Anarchy2SheetView({
                           ),
                         })
                       }
-                      className="w-14 rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-center font-bold text-cyan-300"
+                      className="font-mono-num w-14 rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-center font-bold text-cyan-300"
                     />
                     <button
                       onClick={() =>
                         patch({ armors: character.armors.filter((x) => x.id !== ar.id) })
                       }
-                      className="text-zinc-600 hover:text-rose-400"
+                      className="cyber-press text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -989,9 +993,9 @@ export function Anarchy2SheetView({
                 {derived.woundThresholds.map((wt, i) => (
                   <tr key={i}>
                     <td className="py-1.5 font-medium text-zinc-200">{wt.label}</td>
-                    <td className="py-1.5 text-center font-bold text-amber-300">{wt.light}</td>
-                    <td className="py-1.5 text-center font-bold text-orange-400">{wt.severe}</td>
-                    <td className="py-1.5 text-center font-bold text-rose-400">
+                    <td className="font-mono-num py-1.5 text-center font-bold text-amber-300">{wt.light}</td>
+                    <td className="font-mono-num py-1.5 text-center font-bold text-orange-400">{wt.severe}</td>
+                    <td className="font-mono-num py-1.5 text-center font-bold text-rose-400">
                       {wt.incapacitating}
                     </td>
                   </tr>
@@ -1008,7 +1012,7 @@ export function Anarchy2SheetView({
                     <button
                       key={idx}
                       onClick={() => toggleWound('lightChecked', idx)}
-                      className={`h-7 w-7 rounded-md border-2 text-xs font-black transition ${
+                      className={`cyber-press font-mono-num h-7 w-7 rounded-md border-2 text-xs font-black transition-[background-color,border-color,color] duration-150 ${
                         idx < character.wounds.lightChecked
                           ? 'border-amber-400 bg-amber-500 text-zinc-950'
                           : 'border-zinc-700 bg-zinc-900 text-zinc-600 hover:border-amber-500/50'
@@ -1027,7 +1031,7 @@ export function Anarchy2SheetView({
                     <button
                       key={idx}
                       onClick={() => toggleWound('severeChecked', idx)}
-                      className={`h-7 w-7 rounded-md border-2 text-xs font-black transition ${
+                      className={`cyber-press font-mono-num h-7 w-7 rounded-md border-2 text-xs font-black transition-[background-color,border-color,color] duration-150 ${
                         idx < character.wounds.severeChecked
                           ? 'border-orange-400 bg-orange-500 text-zinc-950'
                           : 'border-zinc-700 bg-zinc-900 text-zinc-600 hover:border-orange-500/50'
@@ -1043,7 +1047,7 @@ export function Anarchy2SheetView({
                 <span className="text-xs font-semibold text-rose-400">Incapacitante :</span>
                 <button
                   onClick={() => toggleWound('incapacitatingChecked', 0)}
-                  className={`h-7 w-7 rounded-md border-2 text-xs font-black transition ${
+                  className={`cyber-press font-mono-num h-7 w-7 rounded-md border-2 text-xs font-black transition-[background-color,border-color,color] duration-150 ${
                     character.wounds.incapacitatingChecked > 0
                       ? 'border-rose-400 bg-rose-600 text-white'
                       : 'border-zinc-700 bg-zinc-900 text-zinc-600 hover:border-rose-500/50'
@@ -1059,15 +1063,15 @@ export function Anarchy2SheetView({
         {/* RIGHT COLUMN (5 cols) */}
         <div className="space-y-6 lg:col-span-5">
           {/* Comportements & Répliques */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-4">
+          <div className="print-card cyber-panel space-y-4 rounded-2xl p-4">
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   Comportements
                 </h2>
                 <button
                   onClick={() => addListItem('dispositions', 'Nouveau comportement')}
-                  className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  className="cyber-press no-print flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                 >
                   <Plus className="h-3.5 w-3.5" /> Ajouter
                 </button>
@@ -1083,7 +1087,7 @@ export function Anarchy2SheetView({
                     />
                     <button
                       onClick={() => removeListItem('dispositions', idx)}
-                      className="no-print text-zinc-600 hover:text-rose-400"
+                      className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1094,12 +1098,12 @@ export function Anarchy2SheetView({
 
             <div className="border-t border-zinc-800 pt-3">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   Répliques
                 </h2>
                 <button
                   onClick={() => addListItem('cues', '« Nouvelle réplique »')}
-                  className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  className="cyber-press no-print flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                 >
                   <Plus className="h-3.5 w-3.5" /> Ajouter
                 </button>
@@ -1115,7 +1119,7 @@ export function Anarchy2SheetView({
                     />
                     <button
                       onClick={() => removeListItem('cues', idx)}
-                      className="no-print text-zinc-600 hover:text-rose-400"
+                      className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1127,9 +1131,9 @@ export function Anarchy2SheetView({
 
           {/* Sorts & Formes complexes */}
           {(character.awakenedType !== 'mundane' || character.spells.length > 0) && (
-            <div className="print-card rounded-2xl border border-violet-500/30 bg-zinc-900/70 p-4">
+            <div className="print-card cyber-panel rounded-2xl border-violet-500/30 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 text-sm font-black uppercase tracking-wider text-violet-300">
+                <h2 className="font-display flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-violet-300">
                   <Sparkles className="h-4 w-4" />
                   {character.awakenedType === 'emerge'
                     ? 'Formes complexes'
@@ -1151,7 +1155,7 @@ export function Anarchy2SheetView({
                       ],
                     })
                   }
-                  className="no-print flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+                  className="cyber-press no-print flex items-center gap-1 text-xs text-violet-300 transition-colors hover:text-violet-200"
                 >
                   <Plus className="h-3.5 w-3.5" /> Ajouter
                 </button>
@@ -1195,13 +1199,13 @@ export function Anarchy2SheetView({
                           })
                         }
                         placeholder="Seuil"
-                        className="w-20 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center text-[11px] text-amber-300"
+                        className="font-mono-num w-20 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center text-[11px] text-amber-300"
                       />
                       <button
                         onClick={() =>
                           patch({ spells: character.spells.filter((x) => x.id !== sp.id) })
                         }
-                        className="no-print text-zinc-600 hover:text-rose-400"
+                        className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1225,10 +1229,10 @@ export function Anarchy2SheetView({
           )}
 
           {/* Atouts */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+          <div className="print-card cyber-panel rounded-2xl p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                {t('a2AssetsTitle')} ({character.assets.length})
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
+                {t('a2AssetsTitle')} <span className="font-mono-num">({character.assets.length})</span>
               </h2>
               <div className="no-print flex gap-2">
                 <button
@@ -1249,13 +1253,13 @@ export function Anarchy2SheetView({
                       title: lang === 'en' ? 'Amps, Cyberware & Traits Library' : 'Bibliothèque Atouts, Cyber & Traits',
                     })
                   }
-                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                  className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
                 >
                   <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
                 </button>
                 <button
                   onClick={addAsset}
-                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                 >
                   <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
                 </button>
@@ -1290,7 +1294,7 @@ export function Anarchy2SheetView({
                     </select>
                     <button
                       onClick={() => removeAsset(asset.id)}
-                      className="no-print text-zinc-600 hover:text-rose-400"
+                      className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1308,7 +1312,7 @@ export function Anarchy2SheetView({
                           const lv = Math.max(0, Number(e.target.value) || 0)
                           updateAsset(asset.id, { level: lv, costNuyen: lv * 5000 })
                         }}
-                        className="w-10 rounded border border-zinc-800 bg-zinc-900 px-1 text-center font-bold text-amber-300"
+                        className="font-mono-num w-10 rounded border border-zinc-800 bg-zinc-900 px-1 text-center font-bold text-amber-300"
                       />
                     </label>
                     <label className="flex items-center gap-1">
@@ -1322,10 +1326,10 @@ export function Anarchy2SheetView({
                         onChange={(e) =>
                           updateAsset(asset.id, { essenceCost: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="w-12 rounded border border-zinc-800 bg-zinc-900 px-1 text-center font-bold text-rose-300"
+                        className="font-mono-num w-12 rounded border border-zinc-800 bg-zinc-900 px-1 text-center font-bold text-rose-300"
                       />
                     </label>
-                    <span className="text-zinc-500">
+                    <span className="font-mono-num text-zinc-500">
                       {asset.costNuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                     </span>
                     {asset.sourceRef && <RuleRefBadge citation={asset.sourceRef} />}
@@ -1344,10 +1348,10 @@ export function Anarchy2SheetView({
           </div>
 
           {/* Équipements, Connaissances & Notes */}
-          <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 space-y-4">
+          <div className="print-card cyber-panel space-y-4 rounded-2xl p-4">
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                   {t('gear')}
                 </h2>
                 <div className="no-print flex items-center gap-2">
@@ -1359,13 +1363,13 @@ export function Anarchy2SheetView({
                         title: lang === 'en' ? 'Gear & Medtech Library' : 'Bibliothèque Équipements & Medtech',
                       })
                     }
-                    className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                    className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
                   >
                     <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
                   </button>
                   <button
                     onClick={() => addListItem('gear', 'Nouvel équipement')}
-                    className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                    className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-amber-400"
                   >
                     <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
                   </button>
@@ -1384,7 +1388,7 @@ export function Anarchy2SheetView({
                     />
                     <button
                       onClick={() => removeListItem('gear', idx)}
-                      className="no-print text-zinc-600 hover:text-rose-400"
+                      className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1394,7 +1398,7 @@ export function Anarchy2SheetView({
             </div>
 
             <div className="border-t border-zinc-800 pt-3">
-              <label className="mb-1.5 block text-sm font-black uppercase tracking-wider text-amber-400">
+              <label className="font-display mb-1.5 block text-sm font-bold uppercase tracking-wider text-amber-400">
                 Notes
               </label>
               <textarea

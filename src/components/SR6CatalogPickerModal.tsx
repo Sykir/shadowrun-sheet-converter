@@ -55,6 +55,15 @@ export function SR6CatalogPickerModal({
     })
   }, [allowedSections, section, query])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const handleSelect = (item: SR6CatalogItem) => {
@@ -64,21 +73,29 @@ export function SR6CatalogPickerModal({
   }
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-      <div className="neon-fuchsia flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-fuchsia-500/40 bg-zinc-950 shadow-2xl">
+    <div
+      onClick={onClose}
+      className="animate-backdrop-in no-print fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        className="animate-modal-in cyber-panel neon-fuchsia flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-fuchsia-500/40 bg-[#090b11] shadow-2xl"
+      >
         <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <BookOpen className="h-5 w-5 text-fuchsia-400" />
-            <h2 className="text-base font-black tracking-tight text-zinc-100">
+            <h2 className="font-display text-base font-bold tracking-tight text-zinc-100">
               {title || (lang === 'en' ? 'Shadowrun 6e Library' : 'Bibliothèque Shadowrun 6e (SR6)')}
             </h2>
-            <span className="rounded-full bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-fuchsia-300">
+            <span className="font-mono-num rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-fuchsia-300">
               {filtered.length}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+            className="cyber-press rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
           >
             <X className="h-5 w-5" />
           </button>
@@ -175,7 +192,7 @@ export function SR6CatalogPickerModal({
 
                 <button
                   onClick={() => handleSelect(item)}
-                  className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                  className={`cyber-press flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold ${
                     isAdded
                       ? 'bg-emerald-600 text-white'
                       : 'border border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-300 hover:bg-fuchsia-500 hover:text-white'

@@ -88,10 +88,14 @@ export function ConverterView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="neon-amber flex flex-col justify-between gap-4 rounded-2xl border border-amber-500/35 bg-zinc-900/75 p-5 md:flex-row md:items-center">
-        <div>
+      <div className="cyber-panel cyber-chamfer neon-amber relative flex flex-col justify-between gap-4 overflow-hidden border-amber-500/40 p-5 md:flex-row md:items-center">
+        <div
+          aria-hidden="true"
+          className="cyber-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-400/10 to-transparent"
+        />
+        <div className="relative z-10">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <h1 className="neon-text-amber flex items-center gap-2.5 text-2xl font-black tracking-tight text-amber-400">
+            <h1 className="font-display neon-text-amber flex items-center gap-2.5 text-2xl font-bold uppercase tracking-wide text-amber-400">
               <ArrowRightLeft className="h-6 w-6" />
               {t('convTitle')}
             </h1>
@@ -100,10 +104,10 @@ export function ConverterView({
           <p className="mt-1 text-sm text-zinc-400">{t('convSubtitle')}</p>
         </div>
 
-        <div className="flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+        <div className="relative z-10 flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
           <button
             onClick={() => setSourceMode('sr6')}
-            className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
+            className={`cyber-press rounded-lg px-4 py-2 text-xs font-bold transition-[background-color,color] duration-150 ${
               sourceMode === 'sr6'
                 ? 'bg-fuchsia-600 text-white neon-fuchsia'
                 : 'text-zinc-400 hover:text-zinc-200'
@@ -113,7 +117,7 @@ export function ConverterView({
           </button>
           <button
             onClick={() => setSourceMode('sra')}
-            className={`rounded-lg px-4 py-2 text-xs font-bold transition ${
+            className={`cyber-press rounded-lg px-4 py-2 text-xs font-bold transition-[background-color,color] duration-150 ${
               sourceMode === 'sra'
                 ? 'bg-amber-500 text-zinc-950 neon-amber'
                 : 'text-zinc-400 hover:text-zinc-200'
@@ -128,8 +132,8 @@ export function ConverterView({
         {/* LEFT PANEL */}
         <div className="space-y-5 lg:col-span-5">
           {sourceMode === 'sr6' ? (
-            <div className="rounded-2xl border border-fuchsia-500/30 bg-zinc-900/75 p-5 space-y-4">
-              <h2 className="text-sm font-black uppercase tracking-wider text-fuchsia-400">
+            <div className="cyber-panel space-y-4 rounded-2xl border-fuchsia-500/30 p-5">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-fuchsia-400">
                 {t('convStep1SR6')}
               </h2>
 
@@ -155,12 +159,12 @@ export function ConverterView({
                     <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-zinc-200">{selectedSR6.name}</span>
-                        <span className="text-zinc-400">
+                        <span className="font-mono-num text-zinc-400">
                           Karma {selectedSR6.karmaTotal} ·{' '}
                           {selectedSR6.nuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                         </span>
                       </div>
-                      <div className="grid grid-cols-5 gap-1.5 text-center font-mono">
+                      <div className="font-mono-num grid grid-cols-5 gap-1.5 text-center">
                         {(
                           ['CON', 'AGI', 'REA', 'FOR', 'VOL', 'LOG', 'INT', 'CHA', 'ATOUT', 'MAG'] as const
                         ).map((k) => (
@@ -195,8 +199,8 @@ export function ConverterView({
               )}
             </div>
           ) : (
-            <div className="rounded-2xl border border-amber-500/30 bg-zinc-900/75 p-5 space-y-4">
-              <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
+            <div className="cyber-panel space-y-4 rounded-2xl border-amber-500/30 p-5">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-amber-400">
                 {t('convStep1SRA')}
               </h2>
 
@@ -243,7 +247,7 @@ export function ConverterView({
                 </label>
               </div>
 
-              <div className="grid grid-cols-6 gap-1.5 text-center font-mono text-xs">
+              <div className="font-mono-num grid grid-cols-6 gap-1.5 text-center text-xs">
                 {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA', 'CHANCE'] as const).map((k) => (
                   <div key={k} className="rounded-lg border border-zinc-800 bg-zinc-950 p-1.5">
                     <div className="text-[10px] font-bold text-zinc-500">
@@ -282,7 +286,7 @@ export function ConverterView({
                         ],
                       })
                     }
-                    className="flex items-center gap-1 text-xs text-amber-400 hover:underline"
+                    className="cyber-press flex items-center gap-1 text-xs text-amber-400 hover:underline"
                   >
                     <Plus className="h-3.5 w-3.5" /> {t('btnAdd')}
                   </button>
@@ -308,7 +312,7 @@ export function ConverterView({
                         skills[idx] = { ...sk, rating: Math.max(0, Number(e.target.value) || 0) }
                         setSraInput({ ...sraInput, skills })
                       }}
-                      className="col-span-2 rounded border border-zinc-800 bg-zinc-950 py-1 text-center font-bold text-amber-300"
+                      className="font-mono-num col-span-2 rounded border border-zinc-800 bg-zinc-950 py-1 text-center font-bold text-amber-300"
                     />
                     <input
                       value={sk.specializations.join(', ')}
@@ -333,7 +337,7 @@ export function ConverterView({
                           skills: sraInput.skills.filter((_, i) => i !== idx),
                         })
                       }
-                      className="col-span-1 flex justify-end text-zinc-600 hover:text-rose-400"
+                      className="cyber-press col-span-1 flex justify-end text-zinc-600 transition-colors hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -401,9 +405,9 @@ export function ConverterView({
           )}
 
           {/* Difficulty Table */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-4">
+          <div className="cyber-panel rounded-2xl p-4">
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">
+              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-zinc-400">
                 {t('convDiffTable')}
               </h3>
               <RuleRefBadge citation="Guide Conv. A2 p. 1" />
@@ -421,9 +425,9 @@ export function ConverterView({
                 {DIFFICULTY_TABLE.map((row) => (
                   <tr key={row.label}>
                     <td className="py-1 text-zinc-300">{row.label}</td>
-                    <td className="py-1 text-center text-fuchsia-300">{row.sr6}</td>
-                    <td className="py-1 text-center text-zinc-400">{row.sra}</td>
-                    <td className="py-1 text-center font-bold text-amber-400">{row.anarchy2}</td>
+                    <td className="font-mono-num py-1 text-center text-fuchsia-300">{row.sr6}</td>
+                    <td className="font-mono-num py-1 text-center text-zinc-400">{row.sra}</td>
+                    <td className="font-mono-num py-1 text-center font-bold text-amber-400">{row.anarchy2}</td>
                   </tr>
                 ))}
               </tbody>
@@ -436,11 +440,11 @@ export function ConverterView({
           {result && derivedPreview ? (
             <>
               {/* Recreation Budget Card */}
-              <div className="neon-cyan rounded-2xl border border-emerald-500/35 bg-emerald-950/20 p-5">
+              <div className="cyber-panel rounded-2xl border-emerald-500/35 bg-emerald-950/15 p-5">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-emerald-300">
                     <Calculator className="h-4 w-4" />
-                    <h2 className="text-sm font-black uppercase tracking-wider">
+                    <h2 className="font-display text-sm font-bold uppercase tracking-wider">
                       {t('convRecBudgetTitle')}
                     </h2>
                   </div>
@@ -448,12 +452,12 @@ export function ConverterView({
                 </div>
                 <p className="mb-3 text-xs text-zinc-300">
                   {t('convExpBonus')}:{' '}
-                  <strong className="text-emerald-300">{result.recreationBudget.formulaText}</strong>
+                  <strong className="font-mono-num text-emerald-300">{result.recreationBudget.formulaText}</strong>
                 </p>
                 <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
                     <div className="text-[11px] text-zinc-400">Ganger (300k ¥)</div>
-                    <div className="mt-0.5 text-base font-black text-emerald-300">
+                    <div className="font-mono-num mt-0.5 text-base font-black text-emerald-300">
                       {result.recreationBudget.totalGanger.toLocaleString(
                         lang === 'en' ? 'en-US' : 'fr-FR',
                       )}{' '}
@@ -462,7 +466,7 @@ export function ConverterView({
                   </div>
                   <div className="rounded-xl border border-emerald-500/40 bg-zinc-950/90 p-3">
                     <div className="text-[11px] text-emerald-300">Runner (375k ¥)</div>
-                    <div className="mt-0.5 text-base font-black text-emerald-300">
+                    <div className="font-mono-num mt-0.5 text-base font-black text-emerald-300">
                       {result.recreationBudget.totalRunner.toLocaleString(
                         lang === 'en' ? 'en-US' : 'fr-FR',
                       )}{' '}
@@ -471,7 +475,7 @@ export function ConverterView({
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
                     <div className="text-[11px] text-zinc-400">Prime (450k ¥)</div>
-                    <div className="mt-0.5 text-base font-black text-emerald-300">
+                    <div className="font-mono-num mt-0.5 text-base font-black text-emerald-300">
                       {result.recreationBudget.totalPrime.toLocaleString(
                         lang === 'en' ? 'en-US' : 'fr-FR',
                       )}{' '}
@@ -482,10 +486,10 @@ export function ConverterView({
               </div>
 
               {/* Converted Sheet Preview */}
-              <div className="neon-amber rounded-2xl border border-amber-500/40 bg-zinc-900/80 p-5 space-y-4">
+              <div className="cyber-panel space-y-4 rounded-2xl border-amber-500/35 p-5">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
-                    <h2 className="flex items-center gap-2 text-lg font-black text-amber-400">
+                    <h2 className="font-display flex items-center gap-2 text-lg font-bold text-amber-400">
                       <span>{t('convPreviewTitle')}</span>
                       <ArrowRight className="h-4 w-4" />
                       <span className="text-zinc-100">{result.character.name}</span>
@@ -493,14 +497,14 @@ export function ConverterView({
                     <p className="text-xs text-zinc-400">
                       {localizeMetatype(result.character.metatype, lang)} ·{' '}
                       {result.character.archetype} · Anarchy:{' '}
-                      <strong className="text-amber-300">{result.character.anarchyPointsMax}</strong>{' '}
-                      · Essence: <strong className="text-cyan-300">{derivedPreview.essence}</strong>
+                      <strong className="font-mono-num text-amber-300">{result.character.anarchyPointsMax}</strong>{' '}
+                      · Essence: <strong className="font-mono-num text-cyan-300">{derivedPreview.essence}</strong>
                     </p>
                   </div>
 
                   <button
                     onClick={() => onSaveConverted(result.character)}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-zinc-950 shadow-lg hover:brightness-110"
+                    className="cyber-press flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-zinc-950 shadow-lg transition-[filter] duration-150 hover:brightness-110"
                   >
                     <Save className="h-4 w-4" />
                     {t('convSaveBtn')}
@@ -508,7 +512,7 @@ export function ConverterView({
                 </div>
 
                 {/* Attributes */}
-                <div className="grid grid-cols-5 gap-2 text-center font-mono">
+                <div className="font-mono-num grid grid-cols-5 gap-2 text-center">
                   {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA'] as const).map((k) => (
                     <div
                       key={k}
@@ -528,7 +532,7 @@ export function ConverterView({
                   <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
                     <span>
-                      <strong>+{result.bonusSkillPointsFromEdgeOrLuck}</strong>{' '}
+                      <strong className="font-mono-num">+{result.bonusSkillPointsFromEdgeOrLuck}</strong>{' '}
                       {t('convBonusSkillsNotice')}
                     </span>
                   </div>
@@ -536,7 +540,7 @@ export function ConverterView({
 
                 {/* Active skills preview */}
                 <div>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  <h3 className="font-display mb-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
                     {t('convConvertedSkills')}
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
@@ -548,7 +552,7 @@ export function ConverterView({
                           className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-200"
                         >
                           <strong>{localizeSkill(s.id, s.name, lang)}</strong>{' '}
-                          <span className="font-black text-amber-400">{s.rating}</span>
+                          <span className="font-mono-num font-black text-amber-400">{s.rating}</span>
                           {s.specializations.length > 0 && (
                             <span className="text-zinc-400">
                               {' '}
@@ -562,7 +566,7 @@ export function ConverterView({
 
                 {/* Detailed step logs with rulebook citations */}
                 <div className="space-y-2.5 border-t border-zinc-800 pt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wider text-zinc-400">
                     {t('convLogTitle')}
                   </h3>
                   {result.logs.map((entry, idx) => (

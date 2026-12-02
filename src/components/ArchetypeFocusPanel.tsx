@@ -60,7 +60,7 @@ export function ArchetypeFocusPanel({
             ? 'border-emerald-500/40'
             : meta.accent === 'rose'
               ? 'border-rose-500/40'
-              : 'border-amber-500/40 neon-amber'
+              : 'border-amber-500/40'
 
   const renderIcon = () => {
     switch (profile) {
@@ -104,12 +104,12 @@ export function ArchetypeFocusPanel({
   const contactAssets = character.assets.filter((a) => a.category === 'contact')
 
   return (
-    <div className={`print-card rounded-2xl border bg-zinc-900/80 p-4 ${borderClass}`}>
+    <div className={`cyber-panel print-card rounded-2xl p-4 ${borderClass}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           {renderIcon()}
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wider text-zinc-100">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-zinc-100">
               {lang === 'en' ? `Specialized HUD — ${meta.labelEn}` : `Vue spécialisée — ${meta.labelFr}`}
             </h2>
             <p className="text-[11px] text-zinc-400">
@@ -133,15 +133,15 @@ export function ArchetypeFocusPanel({
                 rr,
               })
             }
-            className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/90 px-3 py-1.5 text-xs transition hover:border-amber-400 hover:bg-zinc-900"
+            className="cyber-press flex items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-950/90 px-3 py-1.5 text-xs transition-[border-color,background-color] duration-150 hover:border-amber-400 hover:bg-zinc-900"
           >
             <Dices className="h-3.5 w-3.5 text-amber-400" />
             <span className="font-semibold text-zinc-200">
               {localizeSkill(skill.id, skill.name, lang)}
             </span>
-            <span className="font-mono font-black text-amber-400">{dicePool}</span>
+            <span className="font-mono-num font-black text-amber-400">{dicePool}</span>
             {rr > 0 && (
-              <span className="rounded bg-emerald-500/20 px-1 font-mono text-[10px] font-bold text-emerald-300">
+              <span className="font-mono-num rounded bg-emerald-500/20 px-1 text-[10px] font-bold text-emerald-300">
                 RR {rr}
               </span>
             )}
@@ -219,7 +219,7 @@ export function ArchetypeFocusPanel({
                 {lang === 'en' ? 'GOD / Overwatch Score' : 'Surveillance DIEU (SS)'}
               </span>
               <span
-                className={`font-mono text-sm font-black ${
+                className={`font-mono-num text-sm font-black ${
                   godScore >= 40 ? 'text-rose-400' : godScore >= 25 ? 'text-amber-400' : 'text-cyan-300'
                 }`}
               >
@@ -228,10 +228,10 @@ export function ArchetypeFocusPanel({
             </div>
             <div className="my-2 h-2 w-full overflow-hidden rounded-full bg-zinc-800">
               <div
-                className={`h-full transition-all ${
+                className={`h-full w-full origin-left transition-transform duration-200 ease-out ${
                   godScore >= 40 ? 'bg-rose-500' : godScore >= 25 ? 'bg-amber-500' : 'bg-cyan-400'
                 }`}
-                style={{ width: `${Math.min(100, (godScore / 40) * 100)}%` }}
+                style={{ transform: `scaleX(${Math.min(1, godScore / 40)})` }}
               />
             </div>
             <div className="flex items-center gap-1.5">
@@ -239,14 +239,14 @@ export function ArchetypeFocusPanel({
                 <button
                   key={n}
                   onClick={() => setGodScore((s) => Math.min(40, s + n))}
-                  className="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-200 hover:border-cyan-400"
+                  className="cyber-press font-mono-num rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-200 transition-colors hover:border-cyan-400"
                 >
                   +{n}
                 </button>
               ))}
               <button
                 onClick={() => setGodScore(0)}
-                className="ml-auto rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400 hover:text-zinc-100"
+                className="cyber-press ml-auto rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-400 transition-colors hover:text-zinc-100"
               >
                 Reboot (0)
               </button>
@@ -316,7 +316,7 @@ export function ArchetypeFocusPanel({
             {character.weapons.map((w) => (
               <div key={w.id} className="flex items-center justify-between text-[11px]">
                 <span className="text-zinc-200">{w.name}</span>
-                <span className="font-mono font-bold text-amber-300">
+                <span className="font-mono-num font-bold text-amber-300">
                   {computeAnarchyWeaponDamage(w.damage, character.attributes.FOR)} · {w.ranges}
                 </span>
               </div>
@@ -328,7 +328,7 @@ export function ArchetypeFocusPanel({
             </div>
             {cyberAndBio.map((c) => (
               <div key={c.id} className="text-[11px] text-zinc-300">
-                <strong>{c.name}</strong> (ESS -{c.essenceCost})
+                <strong>{c.name}</strong> (<span className="font-mono-num">ESS -{c.essenceCost}</span>)
               </div>
             ))}
           </div>

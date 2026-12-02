@@ -81,15 +81,21 @@ export function CatalogView({
   return (
     <div className="space-y-6">
       <div
-        className={`flex flex-col justify-between gap-4 rounded-2xl border bg-zinc-900/75 p-5 md:flex-row md:items-center ${
+        className={`cyber-panel cyber-chamfer relative flex flex-col justify-between gap-4 overflow-hidden p-5 md:flex-row md:items-center ${
           libraryEdition === 'anarchy2'
-            ? 'border-amber-500/35 neon-amber'
-            : 'border-fuchsia-500/35 neon-fuchsia'
+            ? 'border-amber-500/40 neon-amber'
+            : 'border-fuchsia-500/40 neon-fuchsia'
         }`}
       >
-        <div>
+        <div
+          aria-hidden="true"
+          className={`cyber-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent to-transparent ${
+            libraryEdition === 'anarchy2' ? 'via-amber-400/10' : 'via-fuchsia-400/10'
+          }`}
+        />
+        <div className="relative z-10">
           <h1
-            className={`flex items-center gap-2.5 text-2xl font-black tracking-tight ${
+            className={`font-display flex items-center gap-2.5 text-2xl font-bold uppercase tracking-wide ${
               libraryEdition === 'anarchy2'
                 ? 'neon-text-amber text-amber-400'
                 : 'neon-text-fuchsia text-fuchsia-400'
@@ -107,28 +113,28 @@ export function CatalogView({
           <p className="mt-1 text-sm text-zinc-400">{t('catSubtitle')}</p>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative z-10 flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {/* Edition Switcher */}
           <div className="flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
             <button
               onClick={() => setLibraryEdition('anarchy2')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
+              className={`cyber-press rounded-lg px-3 py-1.5 text-xs font-black transition-[background-color,color] duration-150 ${
                 libraryEdition === 'anarchy2'
                   ? 'bg-amber-500 text-zinc-950'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              SRAV2 ({ANARCHY2_CATALOG.length})
+              SRAV2 <span className="font-mono-num">({ANARCHY2_CATALOG.length})</span>
             </button>
             <button
               onClick={() => setLibraryEdition('sr6')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-black transition ${
+              className={`cyber-press rounded-lg px-3 py-1.5 text-xs font-black transition-[background-color,color] duration-150 ${
                 libraryEdition === 'sr6'
                   ? 'bg-fuchsia-600 text-white'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
-              SR6 ({SR6_CATALOG.length})
+              SR6 <span className="font-mono-num">({SR6_CATALOG.length})</span>
             </button>
           </div>
 
@@ -149,19 +155,19 @@ export function CatalogView({
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setSectionA2('all')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               sectionA2 === 'all'
                 ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/25'
                 : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-amber-500/40'
             }`}
           >
-            {t('catAll')} ({ANARCHY2_CATALOG.length})
+            {t('catAll')} <span className="font-mono-num">({ANARCHY2_CATALOG.length})</span>
           </button>
           {CATALOG_SECTIONS.map((s) => (
             <button
               key={s.id}
               onClick={() => setSectionA2(s.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                 sectionA2 === s.id
                   ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/25'
                   : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-amber-500/40'
@@ -175,19 +181,19 @@ export function CatalogView({
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setSectionSR6('all')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               sectionSR6 === 'all'
                 ? 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25'
                 : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-fuchsia-500/40'
             }`}
           >
-            {t('catAll')} ({SR6_CATALOG.length})
+            {t('catAll')} <span className="font-mono-num">({SR6_CATALOG.length})</span>
           </button>
           {SR6_CATALOG_SECTIONS.map((s) => (
             <button
               key={s.id}
               onClick={() => setSectionSR6(s.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                 sectionSR6 === s.id
                   ? 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25'
                   : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-fuchsia-500/40'
@@ -221,31 +227,31 @@ export function CatalogView({
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/75 p-4 transition hover:-translate-y-0.5 hover:border-amber-500/45"
+                className="cyber-panel cyber-card-lift flex flex-col justify-between rounded-xl p-4 hover:border-amber-500/45"
               >
                 <div>
                   <div className="mb-1.5 flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-zinc-100">{title}</h3>
-                    <span className="shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-amber-400">
+                    <h3 className="font-display text-base font-bold text-zinc-100">{title}</h3>
+                    <span className="font-mono-num shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-amber-400">
                       {item.level > 0 ? `${t('catAsset')} ${item.level}` : t('catGear')}
                     </span>
                   </div>
 
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
-                    <span className="font-semibold text-zinc-200">
+                    <span className="font-mono-num font-semibold text-zinc-200">
                       {item.costNuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                     </span>
                     {item.essenceCost ? (
-                      <span className="text-rose-400">Essence -{item.essenceCost}</span>
+                      <span className="font-mono-num text-rose-400">Essence -{item.essenceCost}</span>
                     ) : null}
                     {item.damage && (
-                      <span className="text-amber-300">
+                      <span className="font-mono-num text-amber-300">
                         {lang === 'en' ? 'DV' : 'VD'} {item.damage}
                       </span>
                     )}
-                    {item.ranges && <span className="font-mono text-zinc-400">{item.ranges}</span>}
+                    {item.ranges && <span className="font-mono-num text-zinc-400">{item.ranges}</span>}
                     {item.armorRating !== undefined && (
-                      <span className="text-cyan-300">
+                      <span className="font-mono-num text-cyan-300">
                         {lang === 'en' ? 'Armor' : 'Armure'} {item.armorRating}
                       </span>
                     )}
@@ -261,7 +267,7 @@ export function CatalogView({
                 {activeAnarchySheet && (
                   <button
                     onClick={() => handleAddA2(item)}
-                    className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                    className={`cyber-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-[background-color,color,border-color] duration-150 ${
                       addedId === item.id
                         ? 'bg-emerald-600 text-white'
                         : 'border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500 hover:text-zinc-950'
@@ -285,17 +291,17 @@ export function CatalogView({
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/75 p-4 transition hover:-translate-y-0.5 hover:border-fuchsia-500/45"
+                className="cyber-panel cyber-card-lift flex flex-col justify-between rounded-xl p-4 hover:border-fuchsia-500/45"
               >
                 <div>
                   <div className="mb-1.5 flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-zinc-100">{title}</h3>
+                    <h3 className="font-display text-base font-bold text-zinc-100">{title}</h3>
                     {item.karmaCost !== undefined ? (
-                      <span className="shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-300">
+                      <span className="font-mono-num shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-fuchsia-300">
                         {item.karmaCost} Karma
                       </span>
                     ) : item.availability ? (
-                      <span className="shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                      <span className="font-mono-num shrink-0 rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-300">
                         Disp. {item.availability}
                       </span>
                     ) : null}
@@ -303,20 +309,20 @@ export function CatalogView({
 
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                     {item.costNuyen !== undefined && (
-                      <span className="font-semibold text-amber-300">
+                      <span className="font-mono-num font-semibold text-amber-300">
                         {item.costNuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
                       </span>
                     )}
                     {item.essenceCost !== undefined && (
-                      <span className="text-rose-400">ESS -{item.essenceCost}</span>
+                      <span className="font-mono-num text-rose-400">ESS -{item.essenceCost}</span>
                     )}
                     {item.damage && (
-                      <span className="text-amber-300">
+                      <span className="font-mono-num text-amber-300">
                         VD {item.damage} · SO {item.attackRatings}
                       </span>
                     )}
                     {item.defenseRating !== undefined && (
-                      <span className="text-cyan-300">SD +{item.defenseRating}</span>
+                      <span className="font-mono-num text-cyan-300">SD +{item.defenseRating}</span>
                     )}
                   </div>
 
@@ -329,7 +335,7 @@ export function CatalogView({
                 {activeSR6Sheet && (
                   <button
                     onClick={() => handleAddSR6(item)}
-                    className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
+                    className={`cyber-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-[background-color,color,border-color] duration-150 ${
                       addedId === item.id
                         ? 'bg-emerald-600 text-white'
                         : 'border border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-300 hover:bg-fuchsia-500 hover:text-white'
