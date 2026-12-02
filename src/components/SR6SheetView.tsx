@@ -8,13 +8,13 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import {
   ARCHETYPE_PROFILES,
   detectArchetypeProfile,
   getArchetypeMeta,
 } from '../data/archetypes'
-import { METATYPES, SR6_SKILL_ATTRIBUTES, SR6_SKILL_TEMPLATES } from '../data/rules'
+import { METATYPES, SR6_SKILL_TEMPLATES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
 import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
@@ -423,8 +423,8 @@ export function SR6SheetView({
                   <tr className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
                     <th className="py-2">Compétence</th>
                     <th className="w-14 py-2 text-center">Rang</th>
-                    <th className="w-12 py-2 text-center">Att</th>
                     <th className="py-2">Spécialisation (+2) / Maîtrise (+3)</th>
+                    <th className="w-12 py-2 text-center">Att</th>
                     <th className="w-12 py-2 text-center">Dés</th>
                     <th className="no-print w-12 py-2 text-right">Jet</th>
                   </tr>
@@ -435,29 +435,70 @@ export function SR6SheetView({
                     const linkedAttrs = tpl
                       ? [tpl.attribute, ...(tpl.secondaryAttributes || [])]
                       : [sk.attribute]
-                    const otherAttrs = SR6_SKILL_ATTRIBUTES.filter(
-                      (a) => !linkedAttrs.includes(a),
-                    )
                     const officialSpecs = tpl?.specializations || []
                     const hasCustomSpec =
                       Boolean(sk.specialization) &&
                       !officialSpecs.includes(sk.specialization!)
 
-                    const attrVal = character.attributes[sk.attribute] || 0
-                    const pool = Math.max(
-                      1,
-                      attrVal + sk.rating - derived.totalWoundPenalty,
-                    )
+                    const rowAttrs = tpl ? linkedAttrs : [sk.attribute]
+                    const span = rowAttrs.length
                     const hasSpec = Boolean(sk.specialization)
                     const isMastered = Boolean(sk.expertise)
                     const specBonus = isMastered ? 3 : hasSpec ? 2 : 0
                     const isPriority = profileMeta.prioritySkillsSR6.includes(sk.id)
+                    const rowCls = isPriority ? 'bg-fuchsia-500/5 hover:bg-fuchsia-500/10' : 'hover:bg-zinc-800/30'
+                    const attrCells = (attr: Exclude<SR6AttributeKey, 'ATOUT'>) => {
+                      const pool = Math.max(
+                        1,
+                        (character.attributes[attr] || 0) + sk.rating - derived.totalWoundPenalty,
+                      )
+                      return (
+                        <>
+                        <td className="font-mono-num py-1.5 text-center text-[11px] font-bold text-zinc-300">
+                          {attr}
+                        </td>
+                        <td className="font-mono-num py-1.5 text-center font-black text-fuchsia-400">
+                          {pool}
+                          {specBonus > 0 && (
+                            <span
+                              className={`ml-0.5 text-[10px] font-bold ${
+                                isMastered ? 'text-amber-300' : 'text-cyan-300'
+                              }`}
+                            >
+                              +{specBonus}
+                            </span>
+                          )}
+                        </td>
+                        <td className="no-print py-1.5 text-right">
+                          <button
+                            onClick={() =>
+                              onOpenDice({
+                                mode: 'sr6',
+                                label: `${sk.name} [${attr}]${
+                                  sk.specialization
+                                    ? ` (${sk.specialization}${isMastered ? ' · Maîtrise +3' : ' · Spé +2'})`
+                                    : ''
+                                }`,
+                                pool: pool + specBonus,
+                              })
+                            }
+                            title={
+                              specBonus > 0
+                                ? `${pool} + ${specBonus} = ${pool + specBonus} ${lang === 'en' ? 'dice' : 'dés'}`
+                                : undefined
+                            }
+                            className="cyber-press inline-flex items-center rounded bg-zinc-800 px-2 py-1 text-fuchsia-300 transition-[background-color,color] duration-150 hover:bg-fuchsia-600 hover:text-white"
+                          >
+                            <Dices className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                        </>
+                      )
+                    }
                     return (
-                      <tr
-                        key={sk.id}
-                        className={isPriority ? 'bg-fuchsia-500/5 hover:bg-fuchsia-500/10' : 'hover:bg-zinc-800/30'}
-                      >
-                        <td className="py-1.5 font-semibold text-zinc-100">
+                      <Fragment key={sk.id}>
+                      <tr className={rowCls}>
+                        <td rowSpan={span} className="py-1.5 align-top font-semibold text-zinc-100">
                           <div className="flex items-center gap-1.5">
                             {isPriority && (
                               <Star className="h-3 w-3 shrink-0 fill-fuchsia-400 text-fuchsia-400" />
@@ -465,7 +506,7 @@ export function SR6SheetView({
                             <span>{localizeSkill(sk.id, sk.name, lang)}</span>
                           </div>
                         </td>
-                        <td className="py-1.5 text-center">
+                        <td rowSpan={span} className="py-1.5 text-center align-top">
                           <input
                             type="number"
                             min={0}
@@ -483,51 +524,7 @@ export function SR6SheetView({
                             className="font-mono-num w-12 rounded border border-zinc-800 bg-zinc-950 py-0.5 text-center font-bold text-zinc-100"
                           />
                         </td>
-                        <td className="py-1.5 text-center">
-                          <select
-                            aria-label={`${sk.name} — ${lang === 'en' ? 'Linked attribute' : 'Attribut lié'}`}
-                            value={sk.attribute}
-                            onChange={(e) =>
-                              patch({
-                                skills: character.skills.map((x) =>
-                                  x.id === sk.id
-                                    ? {
-                                        ...x,
-                                        attribute: e.target.value as Exclude<SR6AttributeKey, 'ATOUT'>,
-                                      }
-                                    : x,
-                                ),
-                              })
-                            }
-                            className={`font-mono-num rounded border px-1 py-0.5 text-[11px] font-bold focus:outline-none ${
-                              linkedAttrs.length > 1
-                                ? 'border-cyan-500/40 bg-zinc-950 text-cyan-300'
-                                : 'border-zinc-800 bg-zinc-950 text-zinc-300'
-                            }`}
-                            title={
-                              linkedAttrs.length > 1
-                                ? `${lang === 'en' ? 'Associated attributes' : 'Attributs associés'} : ${linkedAttrs.join(' / ')}`
-                                : undefined
-                            }
-                          >
-                            <optgroup label={lang === 'en' ? 'Associated' : 'Associés'}>
-                              {linkedAttrs.map((a) => (
-                                <option key={a} value={a}>
-                                  {localizeAttr(a, lang)}
-                                  {tpl && a === tpl.attribute ? '' : ' *'}
-                                </option>
-                              ))}
-                            </optgroup>
-                            <optgroup label={lang === 'en' ? 'Other' : 'Autres'}>
-                              {otherAttrs.map((a) => (
-                                <option key={a} value={a}>
-                                  {localizeAttr(a, lang)}
-                                </option>
-                              ))}
-                            </optgroup>
-                          </select>
-                        </td>
-                        <td className="py-1.5">
+                        <td rowSpan={span} className="py-1.5 align-top">
                           <div className="flex items-center gap-2">
                             <select
                               aria-label={`${sk.name} — Spécialisation`}
@@ -587,42 +584,14 @@ export function SR6SheetView({
                             </label>
                           </div>
                         </td>
-                        <td className="font-mono-num py-1.5 text-center font-black text-fuchsia-400">
-                          {pool}
-                          {specBonus > 0 && (
-                            <span
-                              className={`ml-0.5 text-[10px] font-bold ${
-                                isMastered ? 'text-amber-300' : 'text-cyan-300'
-                              }`}
-                            >
-                              +{specBonus}
-                            </span>
-                          )}
-                        </td>
-                        <td className="no-print py-1.5 text-right">
-                          <button
-                            onClick={() =>
-                              onOpenDice({
-                                mode: 'sr6',
-                                label: `${sk.name}${
-                                  sk.specialization
-                                    ? ` (${sk.specialization}${isMastered ? ' · Maîtrise +3' : ' · Spé +2'})`
-                                    : ''
-                                }`,
-                                pool: pool + specBonus,
-                              })
-                            }
-                            title={
-                              specBonus > 0
-                                ? `${pool} + ${specBonus} = ${pool + specBonus} ${lang === 'en' ? 'dice' : 'dés'}`
-                                : undefined
-                            }
-                            className="cyber-press inline-flex items-center rounded bg-zinc-800 px-2 py-1 text-fuchsia-300 transition-[background-color,color] duration-150 hover:bg-fuchsia-600 hover:text-white"
-                          >
-                            <Dices className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
+                        {attrCells(rowAttrs[0])}
                       </tr>
+                      {rowAttrs.slice(1).map((attr) => (
+                        <tr key={`${sk.id}_${attr}`} className={rowCls}>
+                          {attrCells(attr)}
+                        </tr>
+                      ))}
+                      </Fragment>
                     )
                   })}
                 </tbody>
