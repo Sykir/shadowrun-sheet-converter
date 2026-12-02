@@ -15,6 +15,7 @@ import type {
   SR6Character,
   SR6SourceBook,
 } from '../types/shadowrun'
+import { matchesSearch } from '../utils/search'
 import { RuleRefBadge } from './RuleRefBadge'
 
 interface CatalogViewProps {
@@ -56,38 +57,35 @@ export function CatalogView({
   }, [])
 
   const filteredA2 = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return ANARCHY2_CATALOG.filter((item) => {
       if (sectionA2 !== 'all' && item.section !== sectionA2) return false
-      if (!q) return true
-      return (
-        item.name.toLowerCase().includes(q) ||
-        (item.nameEn && item.nameEn.toLowerCase().includes(q)) ||
-        item.effect.toLowerCase().includes(q) ||
-        (item.effectEn && item.effectEn.toLowerCase().includes(q)) ||
-        item.sourceRef.toLowerCase().includes(q) ||
-        item.section.toLowerCase().includes(q)
-      )
+      return matchesSearch(query, [
+        item.name,
+        item.nameEn,
+        item.effect,
+        item.effectEn,
+        item.sourceRef,
+        item.section,
+      ])
     })
   }, [sectionA2, query])
 
   const filteredSR6 = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return SR6_CATALOG.filter((item) => {
       if (bookFilter !== 'all' && item.book !== bookFilter) return false
       if (sectionSR6 !== 'all' && item.section !== sectionSR6) return false
-      if (!q) return true
       const bookMeta = SR6_SOURCE_BOOKS.find((b) => b.id === item.book)
-      return (
-        item.name.toLowerCase().includes(q) ||
-        (item.nameEn && item.nameEn.toLowerCase().includes(q)) ||
-        item.effect.toLowerCase().includes(q) ||
-        (item.effectEn && item.effectEn.toLowerCase().includes(q)) ||
-        item.sourceRef.toLowerCase().includes(q) ||
-        item.section.toLowerCase().includes(q) ||
-        (item.subCategory && item.subCategory.toLowerCase().includes(q)) ||
-        (bookMeta && bookMeta.labelFr.toLowerCase().includes(q))
-      )
+      return matchesSearch(query, [
+        item.name,
+        item.nameEn,
+        item.effect,
+        item.effectEn,
+        item.sourceRef,
+        item.section,
+        item.subCategory,
+        bookMeta?.labelFr,
+        bookMeta?.labelEn,
+      ])
     })
   }, [bookFilter, sectionSR6, query])
 

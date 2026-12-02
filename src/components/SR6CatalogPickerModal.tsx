@@ -11,6 +11,7 @@ import type {
   SR6CatalogSection,
   SR6SourceBook,
 } from '../types/shadowrun'
+import { matchesSearch } from '../utils/search'
 import { RuleRefBadge } from './RuleRefBadge'
 
 interface SR6CatalogPickerModalProps {
@@ -68,22 +69,24 @@ export function SR6CatalogPickerModal({
   }, [allowedSections, section])
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return SR6_CATALOG.filter((item) => {
       if (allowedSections && allowedSections.length > 0 && !allowedSections.includes(item.section)) {
         return false
       }
       if (bookFilter !== 'all' && item.book !== bookFilter) return false
       if (section !== 'all' && item.section !== section) return false
-      if (!q) return true
-      return (
-        item.name.toLowerCase().includes(q) ||
-        (item.nameEn && item.nameEn.toLowerCase().includes(q)) ||
-        item.effect.toLowerCase().includes(q) ||
-        (item.effectEn && item.effectEn.toLowerCase().includes(q)) ||
-        (item.subCategory && item.subCategory.toLowerCase().includes(q)) ||
-        item.sourceRef.toLowerCase().includes(q)
-      )
+      const bookMeta = SR6_SOURCE_BOOKS.find((b) => b.id === item.book)
+      return matchesSearch(query, [
+        item.name,
+        item.nameEn,
+        item.effect,
+        item.effectEn,
+        item.subCategory,
+        item.sourceRef,
+        item.section,
+        bookMeta?.labelFr,
+        bookMeta?.labelEn,
+      ])
     })
   }, [allowedSections, bookFilter, section, query])
 

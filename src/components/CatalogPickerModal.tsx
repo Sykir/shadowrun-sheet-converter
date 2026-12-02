@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ANARCHY2_CATALOG, CATALOG_SECTIONS } from '../data/catalog'
 import { localizeSection, useI18n } from '../i18n/translations'
 import type { CatalogItem } from '../types/shadowrun'
+import { matchesSearch } from '../utils/search'
 import { RuleRefBadge } from './RuleRefBadge'
 
 interface CatalogPickerModalProps {
@@ -38,20 +39,19 @@ export function CatalogPickerModal({
   }, [allowedSections])
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return ANARCHY2_CATALOG.filter((item) => {
       if (allowedSections && allowedSections.length > 0 && !allowedSections.includes(item.section)) {
         return false
       }
       if (section !== 'all' && item.section !== section) return false
-      if (!q) return true
-      return (
-        item.name.toLowerCase().includes(q) ||
-        (item.nameEn && item.nameEn.toLowerCase().includes(q)) ||
-        item.effect.toLowerCase().includes(q) ||
-        (item.effectEn && item.effectEn.toLowerCase().includes(q)) ||
-        item.sourceRef.toLowerCase().includes(q)
-      )
+      return matchesSearch(query, [
+        item.name,
+        item.nameEn,
+        item.effect,
+        item.effectEn,
+        item.sourceRef,
+        item.section,
+      ])
     })
   }, [allowedSections, section, query])
 

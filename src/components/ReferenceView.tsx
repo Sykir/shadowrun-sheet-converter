@@ -9,6 +9,7 @@ import {
   type TarotArcanaCard,
 } from '../data/referenceSR6'
 import { useI18n } from '../i18n/translations'
+import { matchesSearch, normalizeSearchText } from '../utils/search'
 import { RuleRefBadge } from './RuleRefBadge'
 
 interface DrawnTarotSlot {
@@ -25,7 +26,7 @@ export function ReferenceView() {
   const [query, setQuery] = useState('')
   const [drawnSpread, setDrawnSpread] = useState<DrawnTarotSlot[]>([])
 
-  const q = query.trim().toLowerCase()
+  const q = normalizeSearchText(query)
 
   const filteredTables = useMemo(() => {
     const scope =
@@ -39,27 +40,21 @@ export function ReferenceView() {
 
     return scope
       .map((tbl) => {
-        const titleMatches =
-          tbl.titleFr.toLowerCase().includes(q) || tbl.sourceRef.toLowerCase().includes(q)
+        const titleMatches = matchesSearch(query, [tbl.titleFr, tbl.sourceRef])
         const matchingRows = titleMatches
           ? tbl.rows
-          : tbl.rows.filter((r) => r.some((cell) => cell.toLowerCase().includes(q)))
+          : tbl.rows.filter((r) => matchesSearch(query, r))
         return { ...tbl, rows: matchingRows }
       })
       .filter((tbl) => tbl.rows.length > 0)
-  }, [activeTab, q])
+  }, [activeTab, q, query])
 
   const filteredArcana = useMemo(() => {
     if (!q) return TAROT_MAJOR_ARCANA
-    return TAROT_MAJOR_ARCANA.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.number.toLowerCase().includes(q) ||
-        c.symbolism.toLowerCase().includes(q) ||
-        c.upright.toLowerCase().includes(q) ||
-        c.reversed.toLowerCase().includes(q),
+    return TAROT_MAJOR_ARCANA.filter((c) =>
+      matchesSearch(query, [c.name, c.number, c.symbolism, c.upright, c.reversed]),
     )
-  }, [q])
+  }, [q, query])
 
   const drawCards = (count: 1 | 3) => {
     const pool = [...TAROT_MAJOR_ARCANA]
