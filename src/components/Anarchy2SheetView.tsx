@@ -6,8 +6,14 @@ import {
   Plus,
   Printer,
   Sparkles,
+  Star,
   Trash2,
 } from 'lucide-react'
+import {
+  ARCHETYPE_PROFILES,
+  detectArchetypeProfile,
+  getArchetypeMeta,
+} from '../data/archetypes'
 import {
   ANARCHY2_METATYPES,
   ANARCHY2_SKILL_TEMPLATES,
@@ -26,8 +32,10 @@ import type {
   AnarchyAssetCategory,
   AnarchyAttributeKey,
   AnarchySpecialization,
+  ArchetypeProfile,
   Metatype,
 } from '../types/shadowrun'
+import { ArchetypeFocusPanel } from './ArchetypeFocusPanel'
 import type { DiceRollPreset } from './DiceRollerModal'
 import { RuleRefBadge } from './RuleRefBadge'
 
@@ -77,6 +85,13 @@ export function Anarchy2SheetView({
 
   const derived = computeAnarchy2Derived(character)
   const metaCfg = ANARCHY2_METATYPES[character.metatype]
+  const activeProfile = detectArchetypeProfile(character)
+  const profileMeta = getArchetypeMeta(activeProfile)
+  const orderedSkills = [...character.skills].sort((a, b) => {
+    const aPrio = profileMeta.prioritySkillsA2.includes(a.id) ? 0 : 1
+    const bPrio = profileMeta.prioritySkillsA2.includes(b.id) ? 0 : 1
+    return aPrio - bPrio
+  })
 
   const patch = (partial: Partial<Anarchy2Character>) => {
     onChange({
@@ -390,7 +405,34 @@ export function Anarchy2SheetView({
             <span className="text-[10px] text-zinc-500">auto</span>
           </div>
         </div>
+
+        {/* Archetype View Switcher */}
+        <div className="no-print mt-4 flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3">
+          <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            {lang === 'en' ? 'Sheet View:' : 'Vue archétype :'}
+          </span>
+          {ARCHETYPE_PROFILES.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => patch({ displayProfile: p.id as ArchetypeProfile })}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                activeProfile === p.id
+                  ? 'bg-cyan-400 text-zinc-950 shadow-sm shadow-cyan-500/30'
+                  : 'border border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              }`}
+            >
+              {lang === 'en' ? p.labelEn : p.labelFr}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Specialized Archetype HUD */}
+      <ArchetypeFocusPanel
+        character={character}
+        profile={activeProfile}
+        onOpenDice={onOpenDice}
+      />
 
       {/* Main 2-column grid */}
       <div className="grid gap-6 lg:grid-cols-12">
@@ -477,13 +519,17 @@ export function Anarchy2SheetView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
-                  {character.skills.map((skill) => {
+                  {orderedSkills.map((skill) => {
                     const base = computeAnarchySkillPool(character, skill)
+                    const isPriority = profileMeta.prioritySkillsA2.includes(skill.id)
                     return (
                       <React.Fragment key={skill.id}>
-                        <tr className="hover:bg-zinc-800/40">
+                        <tr className={isPriority ? 'bg-amber-500/5 hover:bg-amber-500/10' : 'hover:bg-zinc-800/40'}>
                           <td className="py-1.5 pr-2 font-semibold text-zinc-100">
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5">
+                              {isPriority && (
+                                <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" />
+                              )}
                               <span>{localizeSkill(skill.id, skill.name, lang)}</span>
                               <button
                                 onClick={() => {

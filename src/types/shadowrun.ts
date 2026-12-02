@@ -2,6 +2,16 @@ export type Metatype = 'Humain' | 'Elfe' | 'Nain' | 'Ork' | 'Troll'
 
 export type Edition = 'sr6' | 'anarchy2'
 
+export type ArchetypeProfile =
+  | 'general'
+  | 'street_sam'
+  | 'mage'
+  | 'adept'
+  | 'decker'
+  | 'technomancer'
+  | 'rigger'
+  | 'face'
+
 export type AnarchyAttributeKey = 'FOR' | 'AGI' | 'VOL' | 'LOG' | 'CHA'
 
 export type SR6AttributeKey =
@@ -84,6 +94,7 @@ export interface SR6Character {
   alias?: string
   metatype: Metatype
   archetype: string
+  displayProfile?: ArchetypeProfile
   awakenedType: 'mundane' | 'mage' | 'adept' | 'mystic_adept' | 'technomancer'
   karmaTotal: number
   karmaAvailable: number
@@ -216,6 +227,7 @@ export interface Anarchy2Character {
   name: string
   metatype: Metatype
   archetype: string
+  displayProfile?: ArchetypeProfile
   awakenedType: 'mundane' | 'eveille' | 'emerge'
   nuyen: number
   keywords: string[] // 5 mots-clés

@@ -4,13 +4,19 @@ import {
   Download,
   Plus,
   Printer,
+  Star,
   Trash2,
 } from 'lucide-react'
+import {
+  ARCHETYPE_PROFILES,
+  detectArchetypeProfile,
+  getArchetypeMeta,
+} from '../data/archetypes'
 import { METATYPES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
 import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
-import type { Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
+import type { ArchetypeProfile, Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
 import type { DiceRollPreset } from './DiceRollerModal'
 import { RuleRefBadge } from './RuleRefBadge'
 
@@ -43,6 +49,13 @@ export function SR6SheetView({
 }: SR6SheetViewProps) {
   const { lang, t } = useI18n()
   const derived = computeSR6Derived(character)
+  const activeProfile = detectArchetypeProfile(character)
+  const profileMeta = getArchetypeMeta(activeProfile)
+  const orderedSkills = [...character.skills].sort((a, b) => {
+    const aPrio = profileMeta.prioritySkillsSR6.includes(a.id) ? 0 : 1
+    const bPrio = profileMeta.prioritySkillsSR6.includes(b.id) ? 0 : 1
+    return aPrio - bPrio
+  })
 
   const patch = (partial: Partial<SR6Character>) => {
     onChange({
@@ -279,6 +292,26 @@ export function SR6SheetView({
             </div>
           </div>
         </div>
+
+        {/* Archetype View Switcher */}
+        <div className="no-print mt-4 flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3">
+          <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            {lang === 'en' ? 'Sheet View:' : 'Vue archétype :'}
+          </span>
+          {ARCHETYPE_PROFILES.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => patch({ displayProfile: p.id as ArchetypeProfile })}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                activeProfile === p.id
+                  ? 'bg-fuchsia-500 text-white shadow-sm shadow-fuchsia-500/30'
+                  : 'border border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              }`}
+            >
+              {lang === 'en' ? p.labelEn : p.labelFr}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Main 2-column content */}
@@ -302,16 +335,25 @@ export function SR6SheetView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70">
-                  {character.skills.map((sk) => {
+                  {orderedSkills.map((sk) => {
                     const attrVal = character.attributes[sk.attribute] || 0
                     const pool = Math.max(
                       1,
                       attrVal + sk.rating - derived.totalWoundPenalty,
                     )
+                    const isPriority = profileMeta.prioritySkillsSR6.includes(sk.id)
                     return (
-                      <tr key={sk.id} className="hover:bg-zinc-800/30">
+                      <tr
+                        key={sk.id}
+                        className={isPriority ? 'bg-fuchsia-500/5 hover:bg-fuchsia-500/10' : 'hover:bg-zinc-800/30'}
+                      >
                         <td className="py-1.5 font-semibold text-zinc-100">
-                          {localizeSkill(sk.id, sk.name, lang)}
+                          <div className="flex items-center gap-1.5">
+                            {isPriority && (
+                              <Star className="h-3 w-3 shrink-0 fill-fuchsia-400 text-fuchsia-400" />
+                            )}
+                            <span>{localizeSkill(sk.id, sk.name, lang)}</span>
+                          </div>
                         </td>
                         <td className="py-1.5 text-center">
                           <input
@@ -880,6 +922,26 @@ export function SR6SheetView({
               />
             </div>
           </div>
+        </div>
+
+        {/* Archetype View Switcher */}
+        <div className="no-print mt-4 flex flex-wrap items-center gap-1.5 border-t border-zinc-800/80 pt-3">
+          <span className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            {lang === 'en' ? 'Sheet View:' : 'Vue archétype :'}
+          </span>
+          {ARCHETYPE_PROFILES.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => patch({ displayProfile: p.id as ArchetypeProfile })}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                activeProfile === p.id
+                  ? 'bg-fuchsia-500 text-white shadow-sm shadow-fuchsia-500/30'
+                  : 'border border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              }`}
+            >
+              {lang === 'en' ? p.labelEn : p.labelFr}
+            </button>
+          ))}
         </div>
       </div>
     </div>

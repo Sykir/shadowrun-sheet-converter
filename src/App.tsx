@@ -17,6 +17,10 @@ import { CatalogView } from './components/CatalogView'
 import { ConverterView } from './components/ConverterView'
 import { DiceRollerModal, type DiceRollPreset } from './components/DiceRollerModal'
 import { SR6SheetView } from './components/SR6SheetView'
+import {
+  ARCHETYPE_PROFILES,
+  createArchetypeAnarchy2Character,
+} from './data/archetypes'
 import { createBlankAnarchy2Character, createBlankSR6Character } from './data/presets'
 import { localizeAttr, localizeMetatype, useI18n } from './i18n/translations'
 import {
@@ -27,6 +31,7 @@ import {
 } from './store/storage'
 import type {
   Anarchy2Character,
+  ArchetypeProfile,
   CatalogItem,
   CharacterSheet,
   SR6Character,
@@ -65,6 +70,13 @@ export function App() {
   const handleCreate = (edition: 'sr6' | 'anarchy2') => {
     const created =
       edition === 'sr6' ? createBlankSR6Character() : createBlankAnarchy2Character()
+    setSheets((prev) => [created, ...prev])
+    setActiveSheetId(created.id)
+    setActiveTab('sheet')
+  }
+
+  const handleCreateArchetype = (profile: ArchetypeProfile) => {
+    const created = createArchetypeAnarchy2Character(profile)
     setSheets((prev) => [created, ...prev])
     setActiveSheetId(created.id)
     setActiveTab('sheet')
@@ -402,6 +414,30 @@ export function App() {
                 {importMessage}
               </div>
             )}
+
+            {/* Quick-create by Archetype */}
+            <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-4">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  {lang === 'en'
+                    ? 'Quick-create specialized Anarchy 2.0 sheet by archetype:'
+                    : 'Création rapide Anarchy 2.0 par archétype spécialisé :'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {ARCHETYPE_PROFILES.filter((p) => p.id !== 'general').map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => handleCreateArchetype(p.id)}
+                    title={lang === 'en' ? p.taglineEn : p.taglineFr}
+                    className="flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-bold text-zinc-200 transition hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-300"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-amber-400" />
+                    <span>{lang === 'en' ? p.labelEn : p.labelFr}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {/* Filter pills */}
             <div className="flex items-center gap-2">
