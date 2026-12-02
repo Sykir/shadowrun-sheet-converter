@@ -7,6 +7,7 @@ import {
   FileText,
   Globe,
   Plus,
+  Shield,
   Trash2,
   Upload,
   Users,
@@ -16,11 +17,13 @@ import { Anarchy2SheetView } from './components/Anarchy2SheetView'
 import { CatalogView } from './components/CatalogView'
 import { ConverterView } from './components/ConverterView'
 import { DiceRollerModal, type DiceRollPreset } from './components/DiceRollerModal'
+import { ReferenceView } from './components/ReferenceView'
 import { SR6SheetView } from './components/SR6SheetView'
 import {
   ARCHETYPE_PROFILES,
   createArchetypeAnarchy2Character,
 } from './data/archetypes'
+import { SR6_OFFICIAL_ARCHETYPES } from './data/archetypesSR6'
 import { ANARCHY2_CATALOG } from './data/catalog'
 import { SR6_CATALOG } from './data/catalogSR6'
 import { createBlankAnarchy2Character, createBlankSR6Character } from './data/presets'
@@ -40,7 +43,7 @@ import type {
   SR6Character,
 } from './types/shadowrun'
 
-type TabId = 'roster' | 'sheet' | 'converter' | 'catalog'
+type TabId = 'roster' | 'sheet' | 'converter' | 'catalog' | 'reference'
 
 export function App() {
   const { lang, setLang, t } = useI18n()
@@ -52,6 +55,7 @@ export function App() {
   })
   const [converterSR6Id, setConverterSR6Id] = useState<string | null>(null)
   const [editionFilter, setEditionFilter] = useState<'all' | 'sr6' | 'anarchy2'>('all')
+  const [quickCreateEdition, setQuickCreateEdition] = useState<'anarchy2' | 'sr6'>('anarchy2')
   const [diceOpen, setDiceOpen] = useState(false)
   const [dicePreset, setDicePreset] = useState<DiceRollPreset | null>(null)
   const [importMessage, setImportMessage] = useState<string | null>(null)
@@ -81,6 +85,15 @@ export function App() {
 
   const handleCreateArchetype = (profile: ArchetypeProfile) => {
     const created = createArchetypeAnarchy2Character(profile)
+    setSheets((prev) => [created, ...prev])
+    setActiveSheetId(created.id)
+    setActiveTab('sheet')
+  }
+
+  const handleCreateSR6Archetype = (templateId: string) => {
+    const tpl = SR6_OFFICIAL_ARCHETYPES.find((a) => a.id === templateId)
+    if (!tpl) return
+    const created = tpl.build()
     setSheets((prev) => [created, ...prev])
     setActiveSheetId(created.id)
     setActiveTab('sheet')
@@ -238,6 +251,7 @@ export function App() {
           damage: item.damage || '3P',
           attackRatings: item.attackRatings || '10/8/6/-/-',
           modes: item.modes,
+          ammo: item.ammo,
           notes: `${displayEffect} [${item.sourceRef}]`,
         },
       ]
@@ -262,7 +276,7 @@ export function App() {
           notes: `${displayEffect} [${item.sourceRef}]`,
         },
       ]
-    } else if (item.section === 'traits') {
+    } else if (item.section === 'traits' || item.section === 'arts_martiaux') {
       updated.qualities = [
         ...updated.qualities,
         {
@@ -283,7 +297,7 @@ export function App() {
         },
       ]
     } else {
-      updated.gear = [...updated.gear, `${displayName} (${item.sourceRef})`]
+      updated.gear = [...updated.gear, `${displayName} — ${displayEffect} [${item.sourceRef}]`]
     }
 
     updateSheet(updated)
@@ -404,6 +418,17 @@ export function App() {
             </button>
 
             <button
+              onClick={() => setActiveTab('reference')}
+              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
+                activeTab === 'reference'
+                  ? 'border border-cyan-500/45 bg-cyan-500/15 text-cyan-300 neon-cyan'
+                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+              }`}
+            >
+              <Shield className="h-4 w-4" /> {t('navReference')}
+            </button>
+
+            <button
               onClick={() => setDiceOpen(true)}
               className="cyber-press ml-1 flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500 hover:text-zinc-950 neon-amber"
             >
@@ -518,26 +543,69 @@ export function App() {
 
             {/* Quick-create by Archetype */}
             <div className="cyber-panel rounded-2xl border border-zinc-800/90 p-4">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  {lang === 'en'
-                    ? 'Quick-create specialized Anarchy 2.0 sheet by archetype:'
-                    : 'Création rapide Anarchy 2.0 par archétype spécialisé :'}
+                  {quickCreateEdition === 'anarchy2'
+                    ? lang === 'en'
+                      ? 'Quick-create specialized Anarchy 2.0 sheet by archetype:'
+                      : 'Création rapide Anarchy 2.0 par archétype spécialisé :'
+                    : lang === 'en'
+                      ? 'Official SR6 pregenerated archetypes (10):'
+                      : 'Archétypes officiels prétirés Shadowrun 6e (10) :'}
                 </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {ARCHETYPE_PROFILES.filter((p) => p.id !== 'general').map((p) => (
+                <div className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
                   <button
-                    key={p.id}
-                    onClick={() => handleCreateArchetype(p.id)}
-                    title={lang === 'en' ? p.taglineEn : p.taglineFr}
-                    className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#090b11] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-300"
+                    onClick={() => setQuickCreateEdition('anarchy2')}
+                    className={`cyber-press rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                      quickCreateEdition === 'anarchy2'
+                        ? 'bg-amber-500 text-zinc-950'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
                   >
-                    <Plus className="h-3.5 w-3.5 text-amber-400" />
-                    <span>{lang === 'en' ? p.labelEn : p.labelFr}</span>
+                    Anarchy 2.0
                   </button>
-                ))}
+                  <button
+                    onClick={() => setQuickCreateEdition('sr6')}
+                    className={`cyber-press rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                      quickCreateEdition === 'sr6'
+                        ? 'bg-fuchsia-600 text-white'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    Shadowrun 6e (10)
+                  </button>
+                </div>
               </div>
+              {quickCreateEdition === 'anarchy2' ? (
+                <div className="flex flex-wrap gap-2">
+                  {ARCHETYPE_PROFILES.filter((p) => p.id !== 'general').map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => handleCreateArchetype(p.id)}
+                      title={lang === 'en' ? p.taglineEn : p.taglineFr}
+                      className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#090b11] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-300"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-amber-400" />
+                      <span>{lang === 'en' ? p.labelEn : p.labelFr}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {SR6_OFFICIAL_ARCHETYPES.map((arch) => (
+                    <button
+                      key={arch.id}
+                      onClick={() => handleCreateSR6Archetype(arch.id)}
+                      title={`${lang === 'en' ? arch.taglineEn : arch.taglineFr} (${arch.sourceRef})`}
+                      className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#090b11] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-fuchsia-400 hover:bg-fuchsia-500/15 hover:text-fuchsia-300"
+                    >
+                      <Plus className="h-3.5 w-3.5 text-fuchsia-400" />
+                      <span>{lang === 'en' ? arch.labelEn : arch.labelFr}</span>
+                      <span className="font-mono text-[10px] text-zinc-500">{arch.metatype}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Filter pills */}
@@ -705,6 +773,8 @@ export function App() {
             onAddSR6CatalogItem={handleAddSR6CatalogItem}
           />
         )}
+
+        {activeTab === 'reference' && <ReferenceView />}
         </div>
       </main>
 

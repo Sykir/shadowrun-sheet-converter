@@ -13,7 +13,8 @@ export const TRANSLATIONS = {
     navRoster: 'Mes Runners',
     navActiveSheet: 'Fiche active',
     navConverter: 'Convertisseur',
-    navCatalog: 'Catalogue A2',
+    navCatalog: 'Bibliothèques',
+    navReference: 'Aides de jeu',
     navDice: 'Dés',
     heroTitlePrefix: 'Gestionnaire de Runners',
     heroSubtitle:
@@ -161,7 +162,8 @@ export const TRANSLATIONS = {
     navRoster: 'My Runners',
     navActiveSheet: 'Active Sheet',
     navConverter: 'Converter',
-    navCatalog: 'A2 Catalog',
+    navCatalog: 'Libraries',
+    navReference: 'GM Screen',
     navDice: 'Dice',
     heroTitlePrefix: 'Runner Manager',
     heroSubtitle:

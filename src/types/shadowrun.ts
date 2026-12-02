@@ -173,14 +173,19 @@ export interface AnarchyAsset {
   matrixArmorBonus?: number
 }
 
+export type SR6SourceBook = 'sr6_core' | 'feu_nourri' | 'bazar_hexagone'
+
 export type SR6CatalogSection =
   | 'traits'
   | 'armes'
+  | 'mods_armes'
+  | 'munitions'
   | 'armures'
   | 'augmentations'
   | 'magie'
   | 'matrice'
   | 'rigging'
+  | 'arts_martiaux'
   | 'equipement'
 
 export interface SR6CatalogItem {
@@ -188,6 +193,8 @@ export interface SR6CatalogItem {
   name: string
   nameEn?: string
   section: SR6CatalogSection
+  book?: SR6SourceBook
+  subCategory?: string
   costNuyen?: number
   karmaCost?: number
   availability?: string
@@ -198,8 +205,10 @@ export interface SR6CatalogItem {
   damage?: string
   attackRatings?: string
   modes?: string
+  ammo?: string
   // Armures
   defenseRating?: number
+  capacity?: string
   // Augmentations
   augType?: 'cyberware' | 'bioware'
   essenceCost?: number

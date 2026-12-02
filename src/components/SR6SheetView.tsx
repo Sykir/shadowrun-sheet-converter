@@ -95,6 +95,7 @@ export function SR6SheetView({
             damage: item.damage || '3P',
             attackRatings: item.attackRatings || '10/8/6/-/-',
             modes: item.modes,
+            ammo: item.ammo,
             notes: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
@@ -124,7 +125,7 @@ export function SR6SheetView({
           },
         ],
       })
-    } else if (item.section === 'traits') {
+    } else if (item.section === 'traits' || item.section === 'arts_martiaux') {
       patch({
         qualities: [
           ...character.qualities,
@@ -150,7 +151,7 @@ export function SR6SheetView({
       })
     } else {
       patch({
-        gear: [...character.gear, `${displayName} (${item.sourceRef})`],
+        gear: [...character.gear, `${displayName} — ${displayEffect} [${item.sourceRef}]`],
       })
     }
   }
@@ -531,8 +532,8 @@ export function SR6SheetView({
                     onClick={() =>
                       setPickerState({
                         open: true,
-                        sections: ['armes'],
-                        title: lang === 'en' ? 'Weapons Library' : 'Bibliothèque d’armes',
+                        sections: ['armes', 'mods_armes', 'munitions'],
+                        title: lang === 'en' ? 'Weapons, Mods & Ammo Library' : 'Bibliothèque d’armes, mods & munitions',
                       })
                     }
                     className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
@@ -564,49 +565,57 @@ export function SR6SheetView({
                 {character.weapons.map((w) => (
                   <div
                     key={w.id}
-                    className="grid grid-cols-12 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-xs"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-xs"
                   >
-                    <input
-                      value={w.name}
-                      onChange={(e) =>
-                        patch({
-                          weapons: character.weapons.map((x) =>
-                            x.id === w.id ? { ...x, name: e.target.value } : x,
-                          ),
-                        })
-                      }
-                      className="col-span-5 bg-transparent font-semibold text-zinc-100"
-                    />
-                    <input
-                      value={w.damage}
-                      onChange={(e) =>
-                        patch({
-                          weapons: character.weapons.map((x) =>
-                            x.id === w.id ? { ...x, damage: e.target.value } : x,
-                          ),
-                        })
-                      }
-                      className="font-mono-num col-span-2 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center font-bold text-amber-300"
-                    />
-                    <input
-                      value={w.attackRatings}
-                      onChange={(e) =>
-                        patch({
-                          weapons: character.weapons.map((x) =>
-                            x.id === w.id ? { ...x, attackRatings: e.target.value } : x,
-                          ),
-                        })
-                      }
-                      className="font-mono-num col-span-4 bg-transparent text-center text-[11px] text-zinc-300"
-                    />
-                    <button
-                      onClick={() =>
-                        patch({ weapons: character.weapons.filter((x) => x.id !== w.id) })
-                      }
-                      className="cyber-press no-print col-span-1 flex justify-end text-zinc-600 transition-colors hover:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="grid grid-cols-12 items-center gap-2">
+                      <input
+                        value={w.name}
+                        onChange={(e) =>
+                          patch({
+                            weapons: character.weapons.map((x) =>
+                              x.id === w.id ? { ...x, name: e.target.value } : x,
+                            ),
+                          })
+                        }
+                        className="col-span-5 bg-transparent font-semibold text-zinc-100"
+                      />
+                      <input
+                        value={w.damage}
+                        onChange={(e) =>
+                          patch({
+                            weapons: character.weapons.map((x) =>
+                              x.id === w.id ? { ...x, damage: e.target.value } : x,
+                            ),
+                          })
+                        }
+                        className="font-mono-num col-span-2 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 text-center font-bold text-amber-300"
+                      />
+                      <input
+                        value={w.attackRatings}
+                        onChange={(e) =>
+                          patch({
+                            weapons: character.weapons.map((x) =>
+                              x.id === w.id ? { ...x, attackRatings: e.target.value } : x,
+                            ),
+                          })
+                        }
+                        className="font-mono-num col-span-4 bg-transparent text-center text-[11px] text-zinc-300"
+                      />
+                      <button
+                        onClick={() =>
+                          patch({ weapons: character.weapons.filter((x) => x.id !== w.id) })
+                        }
+                        className="cyber-press no-print col-span-1 flex justify-end text-zinc-600 transition-colors hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    {(w.modes || w.ammo) && (
+                      <div className="font-mono-num mt-1 flex flex-wrap gap-2 text-[10px] text-zinc-400">
+                        {w.modes && <span>Modes : {w.modes}</span>}
+                        {w.ammo && <span>Munitions : {w.ammo}</span>}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -617,19 +626,33 @@ export function SR6SheetView({
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-fuchsia-400">
                   Armures (Score Défensif)
                 </h2>
-                <button
-                  onClick={() =>
-                    patch({
-                      armors: [
-                        ...character.armors,
-                        { id: `ar_${Date.now()}`, name: 'Veste pare-balles', defenseRating: 4 },
-                      ],
-                    })
-                  }
-                  className="cyber-press no-print flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-fuchsia-400"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter
-                </button>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setPickerState({
+                        open: true,
+                        sections: ['armures'],
+                        title: lang === 'en' ? 'SR6 Armor Library' : 'Bibliothèque d’armures SR6',
+                      })
+                    }
+                    className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
+                  >
+                    <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                  </button>
+                  <button
+                    onClick={() =>
+                      patch({
+                        armors: [
+                          ...character.armors,
+                          { id: `ar_${Date.now()}`, name: 'Veste pare-balles', defenseRating: 4 },
+                        ],
+                      })
+                    }
+                    className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-fuchsia-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Ajouter
+                  </button>
+                </div>
               </div>
               <div className="space-y-1.5">
                 {character.armors.map((ar) => (
@@ -794,8 +817,8 @@ export function SR6SheetView({
                   onClick={() =>
                     setPickerState({
                       open: true,
-                      sections: ['traits'],
-                      title: lang === 'en' ? 'SR6 Qualities Library' : 'Bibliothèque Traits SR6',
+                      sections: ['traits', 'arts_martiaux'],
+                      title: lang === 'en' ? 'SR6 Qualities & Martial Arts' : 'Traits & Arts martiaux SR6',
                     })
                   }
                   className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
@@ -976,26 +999,40 @@ export function SR6SheetView({
             </div>
           </div>
 
-          {/* Sorts / Pouvoirs & Notes */}
+          {/* Sorts / Pouvoirs, Équipement & Notes */}
           <div className="print-card cyber-panel space-y-4 rounded-2xl p-4">
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider text-fuchsia-400">
                   Sorts / Pouvoirs / Formes complexes
                 </h2>
-                <button
-                  onClick={() =>
-                    patch({
-                      spellsAndPowers: [
-                        ...character.spellsAndPowers,
-                        { id: `sp_${Date.now()}`, name: 'Nouveau sort/pouvoir', category: 'sort' },
-                      ],
-                    })
-                  }
-                  className="cyber-press no-print flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-fuchsia-400"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter
-                </button>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setPickerState({
+                        open: true,
+                        sections: ['magie'],
+                        title: lang === 'en' ? 'SR6 Magic & Resonance Library' : 'Bibliothèque Magie & Résonance',
+                      })
+                    }
+                    className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
+                  >
+                    <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                  </button>
+                  <button
+                    onClick={() =>
+                      patch({
+                        spellsAndPowers: [
+                          ...character.spellsAndPowers,
+                          { id: `sp_${Date.now()}`, name: 'Nouveau sort/pouvoir', category: 'sort' },
+                        ],
+                      })
+                    }
+                    className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-fuchsia-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Ajouter
+                  </button>
+                </div>
               </div>
               <div className="space-y-1.5">
                 {character.spellsAndPowers.map((sp) => (
@@ -1036,6 +1073,57 @@ export function SR6SheetView({
                         patch({
                           spellsAndPowers: character.spellsAndPowers.filter((x) => x.id !== sp.id),
                         })
+                      }
+                      className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-zinc-800 pt-3">
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-fuchsia-400">
+                  {lang === 'en' ? 'Gear, Mods & Drones' : 'Équipement, Mods & Matériel'}
+                </h2>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setPickerState({
+                        open: true,
+                        sections: ['mods_armes', 'munitions', 'matrice', 'rigging', 'equipement'],
+                        title: lang === 'en' ? 'Gear, Matrix & Rigging Library' : 'Bibliothèque Équipement, Matrice & Véhicules',
+                      })
+                    }
+                    className="cyber-press flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 transition-[background-color,color] duration-150 hover:bg-cyan-500 hover:text-zinc-950"
+                  >
+                    <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                  </button>
+                  <button
+                    onClick={() => patch({ gear: [...character.gear, 'Nouvel équipement'] })}
+                    className="cyber-press flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-fuchsia-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                {character.gear.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-xs">
+                    <input
+                      value={item}
+                      onChange={(e) =>
+                        patch({
+                          gear: character.gear.map((g, i) => (i === idx ? e.target.value : g)),
+                        })
+                      }
+                      className="flex-1 rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-zinc-200"
+                    />
+                    <button
+                      onClick={() =>
+                        patch({ gear: character.gear.filter((_, i) => i !== idx) })
                       }
                       className="cyber-press no-print text-zinc-600 transition-colors hover:text-rose-400"
                     >

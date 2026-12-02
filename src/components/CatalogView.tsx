@@ -1,7 +1,11 @@
 import { BookOpen, Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ANARCHY2_CATALOG, CATALOG_SECTIONS } from '../data/catalog'
-import { SR6_CATALOG, SR6_CATALOG_SECTIONS } from '../data/catalogSR6'
+import {
+  SR6_CATALOG,
+  SR6_CATALOG_SECTIONS,
+  SR6_SOURCE_BOOKS,
+} from '../data/catalogSR6'
 import { localizeSection, useI18n } from '../i18n/translations'
 import type {
   Anarchy2Character,
@@ -9,6 +13,7 @@ import type {
   SR6CatalogItem,
   SR6CatalogSection,
   SR6Character,
+  SR6SourceBook,
 } from '../types/shadowrun'
 import { RuleRefBadge } from './RuleRefBadge'
 
@@ -18,6 +23,8 @@ interface CatalogViewProps {
   onAddCatalogItem: (item: CatalogItem) => void
   onAddSR6CatalogItem: (item: SR6CatalogItem) => void
 }
+
+const PAGE_SIZE = 60
 
 export function CatalogView({
   activeAnarchySheet,
@@ -31,8 +38,22 @@ export function CatalogView({
   )
   const [sectionA2, setSectionA2] = useState<CatalogItem['section'] | 'all'>('all')
   const [sectionSR6, setSectionSR6] = useState<SR6CatalogSection | 'all'>('all')
+  const [bookFilter, setBookFilter] = useState<SR6SourceBook | 'all'>('all')
   const [query, setQuery] = useState('')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [addedId, setAddedId] = useState<string | null>(null)
+
+  const sr6BookCounts = useMemo(() => {
+    const counts: Record<SR6SourceBook, number> = {
+      sr6_core: 0,
+      feu_nourri: 0,
+      bazar_hexagone: 0,
+    }
+    for (const it of SR6_CATALOG) {
+      if (it.book) counts[it.book] += 1
+    }
+    return counts
+  }, [])
 
   const filteredA2 = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -53,18 +74,33 @@ export function CatalogView({
   const filteredSR6 = useMemo(() => {
     const q = query.trim().toLowerCase()
     return SR6_CATALOG.filter((item) => {
+      if (bookFilter !== 'all' && item.book !== bookFilter) return false
       if (sectionSR6 !== 'all' && item.section !== sectionSR6) return false
       if (!q) return true
+      const bookMeta = SR6_SOURCE_BOOKS.find((b) => b.id === item.book)
       return (
         item.name.toLowerCase().includes(q) ||
         (item.nameEn && item.nameEn.toLowerCase().includes(q)) ||
         item.effect.toLowerCase().includes(q) ||
         (item.effectEn && item.effectEn.toLowerCase().includes(q)) ||
         item.sourceRef.toLowerCase().includes(q) ||
-        item.section.toLowerCase().includes(q)
+        item.section.toLowerCase().includes(q) ||
+        (item.subCategory && item.subCategory.toLowerCase().includes(q)) ||
+        (bookMeta && bookMeta.labelFr.toLowerCase().includes(q))
       )
     })
-  }, [sectionSR6, query])
+  }, [bookFilter, sectionSR6, query])
+
+  const activeListLen =
+    libraryEdition === 'anarchy2' ? filteredA2.length : filteredSR6.length
+  const visibleA2 = useMemo(
+    () => filteredA2.slice(0, visibleCount),
+    [filteredA2, visibleCount],
+  )
+  const visibleSR6 = useMemo(
+    () => filteredSR6.slice(0, visibleCount),
+    [filteredSR6, visibleCount],
+  )
 
   const handleAddA2 = (item: CatalogItem) => {
     onAddCatalogItem(item)
@@ -117,7 +153,10 @@ export function CatalogView({
           {/* Edition Switcher */}
           <div className="flex rounded-xl border border-zinc-800 bg-zinc-950 p-1">
             <button
-              onClick={() => setLibraryEdition('anarchy2')}
+              onClick={() => {
+                setLibraryEdition('anarchy2')
+                setVisibleCount(PAGE_SIZE)
+              }}
               className={`cyber-press rounded-lg px-3 py-1.5 text-xs font-black transition-[background-color,color] duration-150 ${
                 libraryEdition === 'anarchy2'
                   ? 'bg-amber-500 text-zinc-950'
@@ -127,7 +166,10 @@ export function CatalogView({
               SRAV2 <span className="font-mono-num">({ANARCHY2_CATALOG.length})</span>
             </button>
             <button
-              onClick={() => setLibraryEdition('sr6')}
+              onClick={() => {
+                setLibraryEdition('sr6')
+                setVisibleCount(PAGE_SIZE)
+              }}
               className={`cyber-press rounded-lg px-3 py-1.5 text-xs font-black transition-[background-color,color] duration-150 ${
                 libraryEdition === 'sr6'
                   ? 'bg-fuchsia-600 text-white'
@@ -142,7 +184,10 @@ export function CatalogView({
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-cyan-400" />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setVisibleCount(PAGE_SIZE)
+              }}
               placeholder={t('catSearchPlaceholder')}
               className="w-full rounded-xl border border-cyan-500/35 bg-zinc-950/90 py-2 pr-3 pl-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none"
             />
@@ -150,11 +195,53 @@ export function CatalogView({
         </div>
       </div>
 
+      {/* Source Book Filter Pills (SR6) */}
+      {libraryEdition === 'sr6' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+            {lang === 'en' ? 'Source book:' : 'Livre source :'}
+          </span>
+          <button
+            onClick={() => {
+              setBookFilter('all')
+              setVisibleCount(PAGE_SIZE)
+            }}
+            className={`cyber-press rounded-lg px-3 py-1 text-xs font-bold transition-[background-color,border-color,color] duration-150 ${
+              bookFilter === 'all'
+                ? 'border border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
+                : 'border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+            }`}
+          >
+            {t('catAll')} <span className="font-mono-num">({SR6_CATALOG.length})</span>
+          </button>
+          {SR6_SOURCE_BOOKS.map((b) => (
+            <button
+              key={b.id}
+              onClick={() => {
+                setBookFilter(b.id)
+                setVisibleCount(PAGE_SIZE)
+              }}
+              className={`cyber-press rounded-lg px-3 py-1 text-xs font-bold transition-[background-color,border-color,color] duration-150 ${
+                bookFilter === b.id
+                  ? 'border border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
+                  : 'border border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              }`}
+            >
+              {lang === 'en' ? b.labelEn : b.labelFr}{' '}
+              <span className="font-mono-num">({sr6BookCounts[b.id]})</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Category pills */}
       {libraryEdition === 'anarchy2' ? (
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setSectionA2('all')}
+            onClick={() => {
+              setSectionA2('all')
+              setVisibleCount(PAGE_SIZE)
+            }}
             className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               sectionA2 === 'all'
                 ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/25'
@@ -166,7 +253,10 @@ export function CatalogView({
           {CATALOG_SECTIONS.map((s) => (
             <button
               key={s.id}
-              onClick={() => setSectionA2(s.id)}
+              onClick={() => {
+                setSectionA2(s.id)
+                setVisibleCount(PAGE_SIZE)
+              }}
               className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                 sectionA2 === s.id
                   ? 'bg-amber-500 text-zinc-950 shadow-md shadow-amber-500/25'
@@ -180,19 +270,25 @@ export function CatalogView({
       ) : (
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setSectionSR6('all')}
+            onClick={() => {
+              setSectionSR6('all')
+              setVisibleCount(PAGE_SIZE)
+            }}
             className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               sectionSR6 === 'all'
                 ? 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25'
                 : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-fuchsia-500/40'
             }`}
           >
-            {t('catAll')} <span className="font-mono-num">({SR6_CATALOG.length})</span>
+            {t('catAll')} <span className="font-mono-num">({filteredSR6.length})</span>
           </button>
           {SR6_CATALOG_SECTIONS.map((s) => (
             <button
               key={s.id}
-              onClick={() => setSectionSR6(s.id)}
+              onClick={() => {
+                setSectionSR6(s.id)
+                setVisibleCount(PAGE_SIZE)
+              }}
               className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
                 sectionSR6 === s.id
                   ? 'bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/25'
@@ -218,10 +314,19 @@ export function CatalogView({
         </div>
       )}
 
+      {/* Result Summary */}
+      <div className="font-mono-num flex items-center justify-between text-xs text-zinc-500">
+        <span>
+          {lang === 'en'
+            ? `Showing ${Math.min(visibleCount, activeListLen)} of ${activeListLen} entries`
+            : `Affichage de ${Math.min(visibleCount, activeListLen)} sur ${activeListLen} entrées`}
+        </span>
+      </div>
+
       {/* Grid */}
       {libraryEdition === 'anarchy2' ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredA2.map((item) => {
+          {visibleA2.map((item) => {
             const title = lang === 'en' && item.nameEn ? item.nameEn : item.name
             const effect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
             return (
@@ -285,9 +390,10 @@ export function CatalogView({
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filteredSR6.map((item) => {
+          {visibleSR6.map((item) => {
             const title = lang === 'en' && item.nameEn ? item.nameEn : item.name
             const effect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
+            const bookInfo = SR6_SOURCE_BOOKS.find((b) => b.id === item.book)
             return (
               <div
                 key={item.id}
@@ -308,6 +414,16 @@ export function CatalogView({
                   </div>
 
                   <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                    {bookInfo && (
+                      <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">
+                        {lang === 'en' ? bookInfo.shortEn : bookInfo.shortFr}
+                      </span>
+                    )}
+                    {item.subCategory && (
+                      <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                        {item.subCategory}
+                      </span>
+                    )}
                     {item.costNuyen !== undefined && (
                       <span className="font-mono-num font-semibold text-amber-300">
                         {item.costNuyen.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR')} ¥
@@ -318,11 +434,17 @@ export function CatalogView({
                     )}
                     {item.damage && (
                       <span className="font-mono-num text-amber-300">
-                        VD {item.damage} · SO {item.attackRatings}
+                        VD {item.damage}
+                        {item.attackRatings ? ` · SO ${item.attackRatings}` : ''}
                       </span>
                     )}
+                    {item.modes && <span className="font-mono-num text-zinc-300">{item.modes}</span>}
+                    {item.ammo && <span className="font-mono-num text-zinc-400">{item.ammo}</span>}
                     {item.defenseRating !== undefined && (
                       <span className="font-mono-num text-cyan-300">SD +{item.defenseRating}</span>
+                    )}
+                    {item.capacity && (
+                      <span className="font-mono-num text-zinc-400">Cap. {item.capacity}</span>
                     )}
                   </div>
 
@@ -350,6 +472,26 @@ export function CatalogView({
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {visibleCount < activeListLen && (
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+            className="cyber-press rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/15 px-5 py-2.5 text-xs font-bold text-fuchsia-200 hover:bg-fuchsia-500 hover:text-white"
+          >
+            {lang === 'en'
+              ? `Show more (+${Math.min(PAGE_SIZE, activeListLen - visibleCount)})`
+              : `Afficher plus (+${Math.min(PAGE_SIZE, activeListLen - visibleCount)})`}
+          </button>
+          <button
+            onClick={() => setVisibleCount(activeListLen)}
+            className="cyber-press rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:border-zinc-500"
+          >
+            {lang === 'en' ? `Show all (${activeListLen})` : `Tout afficher (${activeListLen})`}
+          </button>
         </div>
       )}
     </div>
