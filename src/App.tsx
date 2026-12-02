@@ -327,454 +327,654 @@ export function App() {
     editionFilter === 'all' ? true : s.edition === editionFilter,
   )
 
+  const totalCatalogEntries = ANARCHY2_CATALOG.length + SR6_CATALOG.length
+
+  const chapters: Array<{
+    id: TabId
+    roman: string
+    label: string
+    meta?: string
+    disabled?: boolean
+    icon: typeof Users
+    accent: 'brass' | 'cyan' | 'carmine'
+  }> = [
+    {
+      id: 'roster',
+      roman: 'I',
+      label: t('navRoster'),
+      meta: `${sheets.length}`,
+      icon: Users,
+      accent: 'brass',
+    },
+    {
+      id: 'sheet',
+      roman: 'II',
+      label: activeSheet ? activeSheet.name : t('navActiveSheet'),
+      meta: activeSheet ? (activeSheet.edition === 'anarchy2' ? 'SRA2' : 'SR6') : '—',
+      disabled: !activeSheet,
+      icon: FileText,
+      accent: 'cyan',
+    },
+    {
+      id: 'converter',
+      roman: 'III',
+      label: t('navConverter'),
+      meta: 'SR6 → A2',
+      icon: ArrowRightLeft,
+      accent: 'brass',
+    },
+    {
+      id: 'catalog',
+      roman: 'IV',
+      label: t('navCatalog'),
+      meta: `${totalCatalogEntries}`,
+      icon: BookOpen,
+      accent: 'carmine',
+    },
+    {
+      id: 'reference',
+      roman: 'V',
+      label: t('navReference'),
+      meta: 'MJ & Tarot',
+      icon: Shield,
+      accent: 'cyan',
+    },
+  ]
+
   return (
-    <div className="cyber-bg min-h-screen text-zinc-100">
-      {/* Animated Cyber Grid & Scanlines */}
-      <div className="cyber-grid pointer-events-none fixed inset-0 z-0" />
-      <div className="cyber-scanlines pointer-events-none fixed inset-0 z-0" />
-
-      {/* Cosmopolitan Neon Ticker */}
-      <div className="no-print relative z-40 overflow-hidden border-b border-cyan-500/20 bg-zinc-950/90 py-1 font-mono text-[10px] tracking-[0.22em] text-cyan-300/80">
-        <div className="cyber-marquee">
-          <span className="pr-8">{t('tickerText')}</span>
-          <span className="pr-8">{t('tickerText')}</span>
-        </div>
-      </div>
-
-      {/* Top Navbar */}
-      <header className="no-print sticky top-0 z-40 border-b border-zinc-800/80 bg-[#07080d]/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <div className="codex-bg min-h-screen text-[#EDE8DC] lg:flex">
+      {/* ==================== DESKTOP BOOK-SPINE INDEX RAIL ==================== */}
+      <aside className="no-print codex-spine hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[272px] lg:shrink-0 lg:flex-col lg:justify-between">
+        <div className="flex flex-col overflow-y-auto">
+          {/* Colophon / Book Titleplate */}
           <button
             onClick={() => setActiveTab('roster')}
-            className="cyber-press flex items-center gap-3 text-left"
+            className="cyber-press border-b border-[#262A32] px-5 py-5 text-left hover:bg-[#121417]"
           >
-            <div className="neon-amber flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/70 bg-gradient-to-br from-amber-400 to-orange-500 font-display text-sm font-bold text-zinc-950">
-              SR
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#9A9589]">
+                CODEX · VIᵉ MONDE
+              </span>
+              <span className="flex items-center gap-1" aria-hidden="true">
+                <span className="h-2 w-2 bg-[#E5A024]" />
+                <span className="h-2 w-2 bg-[#E11D48]" />
+                <span className="h-2 w-2 bg-[#22D3EE]" />
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-zinc-100">
-                <span>
-                  SHADOWRUN{' '}
-                  <span className="neon-text-amber text-amber-400">ANARCHY 2.0</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"
-                />
-              </div>
-              <div className="font-mono text-[10px] font-medium uppercase tracking-widest text-cyan-400/80">
-                {t('brandSubtitle')}
-              </div>
+            <div className="font-serif-codex mt-1.5 text-2xl font-semibold tracking-tight text-[#EDE8DC]">
+              Shadowrun
+            </div>
+            <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#9A9589]">
+              <span className="text-[#E5A024]">Anarchy 2.0</span>
+              <span className="text-[#3A404D]">/</span>
+              <span className="text-[#FB7185]">6ᵉ Édition</span>
             </div>
           </button>
 
-          <nav className="flex flex-wrap items-center gap-1.5">
-            <button
-              onClick={() => setActiveTab('roster')}
-              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
-                activeTab === 'roster'
-                  ? 'border border-amber-500/45 bg-amber-500/15 text-amber-300 neon-amber'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span>{t('navRoster')}</span>
-              <span className="font-mono-num text-[11px] opacity-80">({sheets.length})</span>
-            </button>
+          {/* Table des matières (Chapter Index) */}
+          <nav aria-label="Navigation principale" className="px-3 py-4">
+            <div className="mb-2 px-2 font-mono text-[10px] tracking-[0.14em] text-[#66625A]">
+              {lang === 'en' ? 'TABLE OF CONTENTS' : 'TABLE DES MATIÈRES'}
+            </div>
+            <div className="space-y-1">
+              {chapters.map((ch) => {
+                const Icon = ch.icon
+                const isActive = activeTab === ch.id
+                const activeBorder =
+                  ch.accent === 'brass'
+                    ? 'border-l-[#E5A024] bg-[#171A1E] text-[#EDE8DC]'
+                    : ch.accent === 'carmine'
+                      ? 'border-l-[#E11D48] bg-[#171A1E] text-[#EDE8DC]'
+                      : 'border-l-[#22D3EE] bg-[#171A1E] text-[#EDE8DC]'
+                const activeMeta =
+                  ch.accent === 'brass'
+                    ? 'text-[#E5A024]'
+                    : ch.accent === 'carmine'
+                      ? 'text-[#FB7185]'
+                      : 'text-[#22D3EE]'
 
-            <button
-              onClick={() => setActiveTab('sheet')}
-              disabled={!activeSheet}
-              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-40 ${
-                activeTab === 'sheet'
-                  ? 'border border-cyan-500/45 bg-cyan-500/15 text-cyan-300 neon-cyan'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              {activeSheet ? activeSheet.name : t('navActiveSheet')}
-            </button>
+                return (
+                  <button
+                    key={ch.id}
+                    onClick={() => setActiveTab(ch.id)}
+                    disabled={ch.disabled}
+                    className={`cyber-press flex w-full items-center justify-between gap-2 rounded-[3px] border-l-2 px-2.5 py-2.5 text-left text-xs disabled:cursor-not-allowed disabled:opacity-35 ${
+                      isActive
+                        ? activeBorder
+                        : 'border-l-transparent text-[#9A9589] hover:bg-[#121417] hover:text-[#EDE8DC]'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className="font-mono-num w-5 shrink-0 text-[10px] text-[#66625A]">
+                        {ch.roman}.
+                      </span>
+                      <Icon className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                      <span className="truncate font-medium">{ch.label}</span>
+                    </span>
+                    {ch.meta && (
+                      <span
+                        className={`font-mono-num shrink-0 text-[10px] font-semibold ${
+                          isActive ? activeMeta : 'text-[#66625A]'
+                        }`}
+                      >
+                        {ch.meta}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </nav>
 
-            <button
-              onClick={() => setActiveTab('converter')}
-              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
-                activeTab === 'converter'
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 neon-amber'
-                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-amber-300'
-              }`}
-            >
-              <ArrowRightLeft className="h-4 w-4" /> {t('navConverter')}
-            </button>
+          {/* Active Runner Signet (Bookmark) */}
+          {activeSheet && (
+            <div className="mx-3 mt-1 rounded-[3px] border border-[#262A32] bg-[#080A0C] p-3">
+              <div className="flex items-center justify-between border-b border-[#262A32] pb-2">
+                <span className="font-mono text-[10px] text-[#66625A]">
+                  {lang === 'en' ? 'Active bookmark' : 'Signet actif'}
+                </span>
+                <span
+                  className={`font-mono text-[10px] font-semibold ${
+                    activeSheet.edition === 'anarchy2' ? 'text-[#E5A024]' : 'text-[#FB7185]'
+                  }`}
+                >
+                  {activeSheet.edition === 'anarchy2' ? 'Anarchy 2.0' : 'SR6'}
+                </span>
+              </div>
+              <div className="font-serif-codex mt-2 truncate text-base font-semibold text-[#EDE8DC]">
+                {activeSheet.name}
+              </div>
+              <div className="truncate font-mono text-[11px] text-[#9A9589]">
+                {localizeMetatype(activeSheet.metatype, lang)} ·{' '}
+                {activeSheet.archetype || 'Shadowrunner'}
+              </div>
+              {activeTab !== 'sheet' && (
+                <button
+                  onClick={() => setActiveTab('sheet')}
+                  className="cyber-press mt-2.5 w-full rounded-[3px] border border-[#3A404D] bg-[#121417] py-1.5 text-[11px] font-semibold text-[#EDE8DC] hover:border-[#22D3EE] hover:text-[#22D3EE]"
+                >
+                  {t('btnOpenSheet')}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
-            <button
-              onClick={() => setActiveTab('catalog')}
-              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
-                activeTab === 'catalog'
-                  ? 'border border-fuchsia-500/45 bg-fuchsia-500/15 text-fuchsia-300 neon-fuchsia'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-              }`}
-            >
-              <BookOpen className="h-4 w-4" /> {t('navCatalog')}
-            </button>
+        {/* Spine Footer: Dice Tray + Language + Edition Legend */}
+        <div className="space-y-3 border-t border-[#262A32] bg-[#0B0C0E]/70 p-4">
+          <button
+            onClick={() => setDiceOpen(true)}
+            className="cyber-press flex w-full items-center justify-center gap-2 rounded-[3px] border border-[#E5A024]/60 bg-[#E5A024]/10 px-3 py-2.5 text-xs font-bold text-[#E5A024] hover:bg-[#E5A024] hover:text-[#0B0C0E]"
+          >
+            <Dices className="h-4 w-4" />
+            <span>{t('navDice')}</span>
+          </button>
 
-            <button
-              onClick={() => setActiveTab('reference')}
-              className={`cyber-press flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold ${
-                activeTab === 'reference'
-                  ? 'border border-cyan-500/45 bg-cyan-500/15 text-cyan-300 neon-cyan'
-                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
-              }`}
-            >
-              <Shield className="h-4 w-4" /> {t('navReference')}
-            </button>
-
-            <button
-              onClick={() => setDiceOpen(true)}
-              className="cyber-press ml-1 flex items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500 hover:text-zinc-950 neon-amber"
-            >
-              <Dices className="h-4 w-4" /> {t('navDice')}
-            </button>
-
-            {/* FR / EN Language Switcher */}
-            <div className="ml-1 flex items-center rounded-lg border border-cyan-500/30 bg-zinc-900/90 p-0.5 font-mono text-[11px]">
-              <Globe className="mx-1.5 h-3.5 w-3.5 text-cyan-400" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#66625A]">
+              <Globe className="h-3.5 w-3.5 text-[#22D3EE]" />
+              <span>{lang === 'fr' ? 'VF' : 'EN'}</span>
+            </div>
+            <div className="flex rounded-[3px] border border-[#262A32] bg-[#080A0C] p-0.5 font-mono text-[11px]">
               <button
                 onClick={() => setLang('fr')}
-                className={`cyber-press rounded px-2 py-1 font-bold ${
+                className={`cyber-press rounded-[2px] px-2 py-0.5 font-semibold ${
                   lang === 'fr'
-                    ? 'bg-cyan-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-[#22D3EE] text-[#0B0C0E]'
+                    : 'text-[#9A9589] hover:text-[#EDE8DC]'
                 }`}
               >
                 FR
               </button>
               <button
                 onClick={() => setLang('en')}
-                className={`cyber-press rounded px-2 py-1 font-bold ${
+                className={`cyber-press rounded-[2px] px-2 py-0.5 font-semibold ${
                   lang === 'en'
-                    ? 'bg-cyan-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-[#22D3EE] text-[#0B0C0E]'
+                    : 'text-[#9A9589] hover:text-[#EDE8DC]'
                 }`}
               >
                 EN
               </button>
             </div>
-          </nav>
+          </div>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Content */}
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6">
-        <div key={activeTab} className="animate-panel-enter">
-        {activeTab === 'roster' && (
-          <div className="space-y-6">
-            {/* Hero / Actions */}
-            <div className="cyber-chamfer cyber-panel neon-amber relative flex flex-col justify-between gap-5 overflow-hidden border border-amber-500/35 bg-gradient-to-br from-[#0e1018] via-[#090b11] to-fuchsia-950/20 p-6 md:flex-row md:items-center">
-              <div className="cyber-sweep" aria-hidden="true" />
-              <div>
-                <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
-                    MATRIX LINK ONLINE
-                  </span>
-                  <span className="text-zinc-600">|</span>
-                  <span className="text-fuchsia-400">SEATTLE · NEO-TOKYO · PARIS</span>
-                </div>
-                <h1 className="font-display text-2xl font-bold tracking-tight text-zinc-100 sm:text-3xl">
-                  {t('heroTitlePrefix')}{' '}
-                  <span className="neon-text-amber text-amber-400">SR6 &amp; Anarchy 2.0</span>
-                </h1>
-                <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">{t('heroSubtitle')}</p>
+      {/* ==================== MOBILE / TABLET FOLIO HEADER ==================== */}
+      <div className="no-print sticky top-0 z-40 border-b border-[#262A32] bg-[#0B0C0E]/95 backdrop-blur-md lg:hidden">
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <button
+            onClick={() => setActiveTab('roster')}
+            className="cyber-press flex items-baseline gap-2 text-left"
+          >
+            <span className="font-serif-codex text-lg font-semibold text-[#EDE8DC]">
+              Shadowrun
+            </span>
+            <span className="font-mono text-[10px] text-[#E5A024]">Codex</span>
+          </button>
 
-                {/* Live Telemetry Row */}
-                <div className="mt-3.5 flex flex-wrap items-center gap-2 font-mono-num text-[11px]">
-                  <span className="rounded border border-zinc-800 bg-[#090b11] px-2.5 py-1 text-zinc-300">
-                    {lang === 'en' ? 'RUNNERS' : 'RUNNERS'}{' '}
-                    <strong className="text-cyan-300">{sheets.length}</strong>
-                  </span>
-                  <span className="rounded border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-amber-200">
-                    SRAV2 <strong className="text-amber-400">{ANARCHY2_CATALOG.length}</strong>
-                  </span>
-                  <span className="rounded border border-fuchsia-500/25 bg-fuchsia-500/10 px-2.5 py-1 text-fuchsia-200">
-                    SR6 <strong className="text-fuchsia-400">{SR6_CATALOG.length}</strong>
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => handleCreate('anarchy2')}
-                  className="cyber-press neon-amber flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-xs font-black text-zinc-950 hover:brightness-110"
-                >
-                  <Plus className="h-4 w-4" /> {t('btnNewA2')}
-                </button>
-                <button
-                  onClick={() => handleCreate('sr6')}
-                  className="cyber-press neon-fuchsia flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-4 py-2.5 text-xs font-black text-white hover:brightness-110"
-                >
-                  <Plus className="h-4 w-4" /> {t('btnNewSR6')}
-                </button>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="cyber-press flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-[#090b11] px-3.5 py-2.5 text-xs font-semibold text-cyan-200 hover:border-cyan-400 hover:bg-cyan-500/10"
-                >
-                  <Upload className="h-4 w-4" /> {t('btnImportJson')}
-                </button>
-                <button
-                  onClick={() => exportJsonFile(sheets, 'shadowrun_runners_backup.json')}
-                  className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-[#090b11] px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:border-zinc-500 hover:bg-zinc-800"
-                >
-                  <Download className="h-4 w-4" /> {t('btnExportAll')}
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json"
-                  onChange={handleImportFile}
-                  className="hidden"
-                />
-              </div>
-            </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setDiceOpen(true)}
+              className="cyber-press flex items-center gap-1.5 rounded-[3px] border border-[#E5A024]/50 bg-[#E5A024]/10 px-2.5 py-1.5 text-xs font-semibold text-[#E5A024]"
+            >
+              <Dices className="h-3.5 w-3.5" />
+              <span>{t('navDice')}</span>
+            </button>
 
-            {importMessage && (
-              <div className="neon-cyan rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300">
-                {importMessage}
-              </div>
-            )}
-
-            {/* Quick-create by Archetype */}
-            <div className="cyber-panel rounded-2xl border border-zinc-800/90 p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  {quickCreateEdition === 'anarchy2'
-                    ? lang === 'en'
-                      ? 'Quick-create specialized Anarchy 2.0 sheet by archetype:'
-                      : 'Création rapide Anarchy 2.0 par archétype spécialisé :'
-                    : lang === 'en'
-                      ? 'Official SR6 pregenerated archetypes (10):'
-                      : 'Archétypes officiels prétirés Shadowrun 6e (10) :'}
-                </span>
-                <div className="flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
-                  <button
-                    onClick={() => setQuickCreateEdition('anarchy2')}
-                    className={`cyber-press rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
-                      quickCreateEdition === 'anarchy2'
-                        ? 'bg-amber-500 text-zinc-950'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    Anarchy 2.0
-                  </button>
-                  <button
-                    onClick={() => setQuickCreateEdition('sr6')}
-                    className={`cyber-press rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
-                      quickCreateEdition === 'sr6'
-                        ? 'bg-fuchsia-600 text-white'
-                        : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    Shadowrun 6e (10)
-                  </button>
-                </div>
-              </div>
-              {quickCreateEdition === 'anarchy2' ? (
-                <div className="flex flex-wrap gap-2">
-                  {ARCHETYPE_PROFILES.filter((p) => p.id !== 'general').map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => handleCreateArchetype(p.id)}
-                      title={lang === 'en' ? p.taglineEn : p.taglineFr}
-                      className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#090b11] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-amber-400 hover:bg-amber-500/15 hover:text-amber-300"
-                    >
-                      <Plus className="h-3.5 w-3.5 text-amber-400" />
-                      <span>{lang === 'en' ? p.labelEn : p.labelFr}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {SR6_OFFICIAL_ARCHETYPES.map((arch) => (
-                    <button
-                      key={arch.id}
-                      onClick={() => handleCreateSR6Archetype(arch.id)}
-                      title={`${lang === 'en' ? arch.taglineEn : arch.taglineFr} (${arch.sourceRef})`}
-                      className="cyber-press flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#090b11] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-fuchsia-400 hover:bg-fuchsia-500/15 hover:text-fuchsia-300"
-                    >
-                      <Plus className="h-3.5 w-3.5 text-fuchsia-400" />
-                      <span>{lang === 'en' ? arch.labelEn : arch.labelFr}</span>
-                      <span className="font-mono text-[10px] text-zinc-500">{arch.metatype}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Filter pills */}
-            <div className="flex items-center gap-2">
-              {(
-                [
-                  ['all', `${t('filterAll')} (${sheets.length})`],
-                  [
-                    'anarchy2',
-                    `Anarchy 2.0 (${sheets.filter((s) => s.edition === 'anarchy2').length})`,
-                  ],
-                  ['sr6', `Shadowrun 6e (${sr6Sheets.length})`],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  onClick={() => setEditionFilter(key)}
-                  className={`cyber-press font-mono-num rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                    editionFilter === key
-                      ? 'bg-cyan-400 text-zinc-950 shadow-sm shadow-cyan-500/25'
-                      : 'border border-zinc-800 bg-[#0e1018] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredSheets.map((sheet) => (
-                <div
-                  key={sheet.id}
-                  className={`cyber-panel cyber-card-lift group flex flex-col justify-between rounded-2xl border border-zinc-800/90 border-l-2 p-5 ${
-                    sheet.edition === 'anarchy2'
-                      ? 'border-l-amber-400 hover:border-amber-400/60'
-                      : 'border-l-fuchsia-500 hover:border-fuchsia-400/60'
-                  }`}
-                >
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
-                          sheet.edition === 'anarchy2'
-                            ? 'bg-amber-500 text-zinc-950'
-                            : 'bg-fuchsia-600 text-white'
-                        }`}
-                      >
-                        {sheet.edition === 'anarchy2' ? 'Anarchy 2.0' : 'SR6'}
-                      </span>
-                      <span className="font-mono text-[11px] text-cyan-300/80">
-                        {localizeMetatype(sheet.metatype, lang)}
-                      </span>
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-zinc-100 group-hover:text-white">
-                      {sheet.name}
-                    </h3>
-                    <p className="text-xs text-zinc-400">{sheet.archetype || 'Shadowrunner'}</p>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5 font-mono-num text-[11px]">
-                      {sheet.edition === 'anarchy2' ? (
-                        <>
-                          {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA'] as const).map((k) => (
-                            <span
-                              key={k}
-                              className="rounded border border-zinc-800 bg-[#090b11] px-2 py-0.5 text-zinc-300"
-                            >
-                              {localizeAttr(k, lang).slice(0, 3).toUpperCase()}{' '}
-                              <strong className="text-amber-400">{sheet.attributes[k]}</strong>
-                            </span>
-                          ))}
-                        </>
-                      ) : (
-                        <>
-                          {(['CON', 'AGI', 'REA', 'FOR', 'VOL', 'LOG', 'INT', 'CHA'] as const).map(
-                            (k) => (
-                              <span
-                                key={k}
-                                className="rounded border border-zinc-800 bg-[#090b11] px-1.5 py-0.5 text-zinc-300"
-                              >
-                                {localizeAttr(k, lang)}{' '}
-                                <strong className="text-fuchsia-400">{sheet.attributes[k]}</strong>
-                              </span>
-                            ),
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-5 flex items-center gap-2 border-t border-zinc-800/80 pt-3">
-                    <button
-                      onClick={() => {
-                        setActiveSheetId(sheet.id)
-                        setActiveTab('sheet')
-                      }}
-                      className="cyber-press flex-1 rounded-lg border border-zinc-700 bg-zinc-800/80 py-2 text-xs font-bold text-zinc-100 hover:border-cyan-400/60 hover:bg-zinc-800"
-                    >
-                      {t('btnOpenSheet')}
-                    </button>
-
-                    {sheet.edition === 'sr6' && (
-                      <button
-                        onClick={() => handleConvertFromSR6Sheet(sheet)}
-                        title={t('tooltipConvert')}
-                        className="cyber-press rounded-lg border border-amber-500/40 bg-amber-500/15 p-2 text-amber-300 hover:bg-amber-500 hover:text-zinc-950"
-                      >
-                        <ArrowRightLeft className="h-4 w-4" />
-                      </button>
-                    )}
-
-                    <button
-                      onClick={() => handleDuplicate(sheet)}
-                      title={t('tooltipDuplicate')}
-                      className="cyber-press rounded-lg bg-zinc-800/90 p-2 text-zinc-400 hover:text-zinc-100"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      onClick={() => handleDelete(sheet.id)}
-                      title={t('tooltipDelete')}
-                      className="cyber-press rounded-lg bg-zinc-800/90 p-2 text-zinc-500 hover:text-rose-400"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <div className="flex rounded-[3px] border border-[#262A32] bg-[#080A0C] p-0.5 font-mono text-[10px]">
+              <button
+                onClick={() => setLang('fr')}
+                className={`rounded-[2px] px-1.5 py-0.5 font-semibold ${
+                  lang === 'fr' ? 'bg-[#22D3EE] text-[#0B0C0E]' : 'text-[#9A9589]'
+                }`}
+              >
+                FR
+              </button>
+              <button
+                onClick={() => setLang('en')}
+                className={`rounded-[2px] px-1.5 py-0.5 font-semibold ${
+                  lang === 'en' ? 'bg-[#22D3EE] text-[#0B0C0E]' : 'text-[#9A9589]'
+                }`}
+              >
+                EN
+              </button>
             </div>
           </div>
-        )}
+        </div>
 
-        {activeTab === 'sheet' &&
-          activeSheet &&
-          (activeSheet.edition === 'anarchy2' ? (
-            <Anarchy2SheetView
-              character={activeSheet}
-              onChange={updateSheet}
-              onOpenDice={handleOpenDice}
-              onOpenCatalog={() => setActiveTab('catalog')}
+        <nav className="flex gap-1 overflow-x-auto border-t border-[#262A32] px-3 py-1.5">
+          {chapters.map((ch) => {
+            const Icon = ch.icon
+            const isActive = activeTab === ch.id
+            return (
+              <button
+                key={ch.id}
+                onClick={() => setActiveTab(ch.id)}
+                disabled={ch.disabled}
+                className={`cyber-press flex shrink-0 items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-xs font-medium disabled:opacity-35 ${
+                  isActive
+                    ? 'bg-[#171A1E] text-[#EDE8DC] ring-1 ring-[#3A404D]'
+                    : 'text-[#9A9589]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{ch.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+      </div>
+
+      {/* ==================== MAIN FOLIO STAGE ==================== */}
+      <main className="relative z-10 min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
+        <div key={activeTab} className="animate-panel-enter mx-auto max-w-6xl">
+          {activeTab === 'roster' && (
+            <div className="space-y-8">
+              {/* Top Asymmetrical Editorial Folio Spread */}
+              <section className="grid gap-6 border-b border-[#262A32] pb-8 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-7">
+                  <div className="font-mono text-[11px] text-[#9A9589]">
+                    {lang === 'en'
+                      ? 'Chapter I — Runner Dossiers & Edition Bridge'
+                      : 'Chapitre I — Dossiers des Runners & Passerelle d’éditions'}
+                  </div>
+                  <h1 className="font-serif-codex mt-2 text-3xl font-semibold leading-[1.12] tracking-tight text-[#EDE8DC] sm:text-4xl">
+                    {t('heroTitlePrefix')} SR6 &amp; Anarchy 2.0
+                  </h1>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#9A9589]">
+                    {t('heroSubtitle')}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <button
+                      onClick={() => handleCreate('anarchy2')}
+                      className="cyber-press flex items-center gap-1.5 rounded-[3px] bg-[#E5A024] px-4 py-2.5 text-xs font-bold text-[#0B0C0E] hover:brightness-110"
+                    >
+                      <Plus className="h-4 w-4" /> {t('btnNewA2')}
+                    </button>
+                    <button
+                      onClick={() => handleCreate('sr6')}
+                      className="cyber-press flex items-center gap-1.5 rounded-[3px] bg-[#E11D48] px-4 py-2.5 text-xs font-bold text-white hover:brightness-110"
+                    >
+                      <Plus className="h-4 w-4" /> {t('btnNewSR6')}
+                    </button>
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="cyber-press flex items-center gap-1.5 rounded-[3px] border border-[#3A404D] bg-[#121417] px-3.5 py-2.5 text-xs font-semibold text-[#EDE8DC] hover:border-[#22D3EE] hover:text-[#22D3EE]"
+                    >
+                      <Upload className="h-4 w-4" /> {t('btnImportJson')}
+                    </button>
+                    <button
+                      onClick={() => exportJsonFile(sheets, 'shadowrun_runners_backup.json')}
+                      className="cyber-press flex items-center gap-1.5 rounded-[3px] border border-[#262A32] bg-[#080A0C] px-3.5 py-2.5 text-xs font-semibold text-[#9A9589] hover:border-[#3A404D] hover:text-[#EDE8DC]"
+                    >
+                      <Download className="h-4 w-4" /> {t('btnExportAll')}
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/json"
+                      onChange={handleImportFile}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+
+                {/* Right 5 Cols: Ruled Codex Ledger */}
+                <div className="codex-terminal rounded-[3px] p-4 lg:col-span-5">
+                  <div className="mb-3 flex items-center justify-between border-b border-[#262A32] pb-2 font-mono text-[10px] text-[#9A9589]">
+                    <span>{lang === 'en' ? 'CODEX INVENTORY' : 'INVENTAIRE DU CODEX'}</span>
+                    <span className="text-[#22D3EE]">VF · 2082</span>
+                  </div>
+                  <dl className="divide-y divide-[#262A32] font-mono-num text-xs">
+                    <div className="flex items-center justify-between py-2">
+                      <dt className="text-[#9A9589]">
+                        {lang === 'en' ? 'Active runners' : 'Runners au dossier'}
+                      </dt>
+                      <dd className="font-semibold text-[#EDE8DC]">{sheets.length}</dd>
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <dt className="text-[#9A9589]">
+                        {lang === 'en' ? 'Shadowrun 6e library' : 'Bibliothèque SR6 (3 livres)'}
+                      </dt>
+                      <dd className="font-semibold text-[#FB7185]">{SR6_CATALOG.length}</dd>
+                    </div>
+                    <div className="flex items-center justify-between py-2">
+                      <dt className="text-[#9A9589]">
+                        {lang === 'en' ? 'Anarchy 2.0 library' : 'Bibliothèque Anarchy 2.0'}
+                      </dt>
+                      <dd className="font-semibold text-[#E5A024]">{ANARCHY2_CATALOG.length}</dd>
+                    </div>
+                    <div className="flex items-center justify-between pt-2">
+                      <dt className="text-[#9A9589]">
+                        {lang === 'en' ? 'GM Screen & Tarot' : 'Tables MJ & Arcanes'}
+                      </dt>
+                      <dd className="font-semibold text-[#22D3EE]">17 + 22</dd>
+                    </div>
+                  </dl>
+                </div>
+              </section>
+
+              {importMessage && (
+                <div className="rounded-[3px] border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300">
+                  {importMessage}
+                </div>
+              )}
+
+              {/* Quick-create by Archetype — Editorial Index Strip */}
+              <section className="codex-folio rounded-[3px] p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#262A32] pb-3">
+                  <div>
+                    <h2 className="font-serif-codex text-lg font-semibold text-[#EDE8DC]">
+                      {quickCreateEdition === 'anarchy2'
+                        ? lang === 'en'
+                          ? 'Quick-create by Anarchy 2.0 archetype'
+                          : 'Création rapide Anarchy 2.0 par archétype'
+                        : lang === 'en'
+                          ? 'Official SR6 pregenerated archetypes (10)'
+                          : 'Archétypes officiels prétirés Shadowrun 6e (10)'}
+                    </h2>
+                  </div>
+                  <div className="flex rounded-[3px] border border-[#262A32] bg-[#080A0C] p-0.5">
+                    <button
+                      onClick={() => setQuickCreateEdition('anarchy2')}
+                      className={`cyber-press rounded-[2px] px-3 py-1 text-xs font-semibold ${
+                        quickCreateEdition === 'anarchy2'
+                          ? 'bg-[#E5A024] text-[#0B0C0E]'
+                          : 'text-[#9A9589] hover:text-[#EDE8DC]'
+                      }`}
+                    >
+                      Anarchy 2.0
+                    </button>
+                    <button
+                      onClick={() => setQuickCreateEdition('sr6')}
+                      className={`cyber-press rounded-[2px] px-3 py-1 text-xs font-semibold ${
+                        quickCreateEdition === 'sr6'
+                          ? 'bg-[#E11D48] text-white'
+                          : 'text-[#9A9589] hover:text-[#EDE8DC]'
+                      }`}
+                    >
+                      Shadowrun 6e (10)
+                    </button>
+                  </div>
+                </div>
+
+                {quickCreateEdition === 'anarchy2' ? (
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                    {ARCHETYPE_PROFILES.filter((p) => p.id !== 'general').map((p) => (
+                      <button
+                        key={p.id}
+                        onClick={() => handleCreateArchetype(p.id)}
+                        className="cyber-press group flex items-center justify-between rounded-[3px] border border-[#262A32] bg-[#080A0C] px-3 py-2 text-left hover:border-[#E5A024]/70 hover:bg-[#171A1E]"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="truncate text-xs font-semibold text-[#EDE8DC] group-hover:text-[#E5A024]">
+                            {lang === 'en' ? p.labelEn : p.labelFr}
+                          </div>
+                          <div className="truncate text-[11px] text-[#66625A]">
+                            {lang === 'en' ? p.taglineEn : p.taglineFr}
+                          </div>
+                        </div>
+                        <Plus className="h-3.5 w-3.5 shrink-0 text-[#E5A024]" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                    {SR6_OFFICIAL_ARCHETYPES.map((arch) => (
+                      <button
+                        key={arch.id}
+                        onClick={() => handleCreateSR6Archetype(arch.id)}
+                        title={`${lang === 'en' ? arch.taglineEn : arch.taglineFr} (${arch.sourceRef})`}
+                        className="cyber-press group flex items-center justify-between rounded-[3px] border border-[#262A32] bg-[#080A0C] px-3 py-2 text-left hover:border-[#E11D48]/70 hover:bg-[#171A1E]"
+                      >
+                        <div className="min-w-0 pr-2">
+                          <div className="truncate text-xs font-semibold text-[#EDE8DC] group-hover:text-[#FB7185]">
+                            {lang === 'en' ? arch.labelEn : arch.labelFr}
+                          </div>
+                          <div className="truncate font-mono text-[10px] text-[#66625A]">
+                            {arch.metatype}
+                          </div>
+                        </div>
+                        <Plus className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Roster Section Header + Filter */}
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262A32] pb-3">
+                  <h2 className="font-serif-codex text-xl font-semibold text-[#EDE8DC]">
+                    {lang === 'en' ? 'Runner Dossiers' : 'Dossiers enregistrés'}
+                  </h2>
+
+                  <div className="flex items-center gap-1.5">
+                    {(
+                      [
+                        ['all', `${t('filterAll')} (${sheets.length})`],
+                        [
+                          'anarchy2',
+                          `Anarchy 2.0 (${sheets.filter((s) => s.edition === 'anarchy2').length})`,
+                        ],
+                        ['sr6', `Shadowrun 6e (${sr6Sheets.length})`],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        onClick={() => setEditionFilter(key)}
+                        className={`cyber-press font-mono-num rounded-[3px] px-3 py-1.5 text-xs font-semibold ${
+                          editionFilter === key
+                            ? 'bg-[#EDE8DC] text-[#0B0C0E]'
+                            : 'border border-[#262A32] bg-[#121417] text-[#9A9589] hover:border-[#3A404D] hover:text-[#EDE8DC]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Dossier Cards */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredSheets.map((sheet, idx) => {
+                    const isA2 = sheet.edition === 'anarchy2'
+                    const folioNo = String(idx + 1).padStart(2, '0')
+                    return (
+                      <article
+                        key={sheet.id}
+                        className={`codex-folio cyber-card-lift group flex flex-col justify-between rounded-[3px] border-t-2 p-5 ${
+                          isA2
+                            ? 'border-t-[#E5A024] hover:border-[#E5A024]/60'
+                            : 'border-t-[#E11D48] hover:border-[#E11D48]/60'
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-3 flex items-center justify-between border-b border-[#262A32] pb-2">
+                            <span className="font-mono-num text-[11px] text-[#66625A]">
+                              N° {folioNo}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[11px] text-[#9A9589]">
+                                {localizeMetatype(sheet.metatype, lang)}
+                              </span>
+                              <span
+                                className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                                  isA2
+                                    ? 'bg-[#E5A024]/15 text-[#E5A024]'
+                                    : 'bg-[#E11D48]/15 text-[#FB7185]'
+                                }`}
+                              >
+                                {isA2 ? 'SRA2' : 'SR6'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <h3 className="font-serif-codex text-xl font-semibold text-[#EDE8DC]">
+                            {sheet.name}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-[#9A9589]">
+                            {sheet.archetype || 'Shadowrunner'}
+                          </p>
+
+                          {/* Ruled Attribute Matrix */}
+                          <div className="mt-4 overflow-hidden rounded-[2px] border border-[#262A32] bg-[#080A0C]">
+                            {isA2 ? (
+                              <div className="grid grid-cols-5 divide-x divide-[#262A32] text-center font-mono-num">
+                                {(['FOR', 'AGI', 'VOL', 'LOG', 'CHA'] as const).map((k) => (
+                                  <div key={k} className="px-1 py-1.5">
+                                    <div className="text-[9px] text-[#66625A]">
+                                      {localizeAttr(k, lang).slice(0, 3).toUpperCase()}
+                                    </div>
+                                    <div className="text-xs font-bold text-[#E5A024]">
+                                      {sheet.attributes[k]}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-4 divide-x divide-y divide-[#262A32] text-center font-mono-num">
+                                {(['CON', 'AGI', 'REA', 'FOR', 'VOL', 'LOG', 'INT', 'CHA'] as const).map(
+                                  (k) => (
+                                    <div key={k} className="px-1 py-1">
+                                      <div className="text-[9px] text-[#66625A]">
+                                        {localizeAttr(k, lang)}
+                                      </div>
+                                      <div className="text-xs font-bold text-[#FB7185]">
+                                        {sheet.attributes[k]}
+                                      </div>
+                                    </div>
+                                  ),
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-5 flex items-center gap-2 border-t border-[#262A32] pt-3">
+                          <button
+                            onClick={() => {
+                              setActiveSheetId(sheet.id)
+                              setActiveTab('sheet')
+                            }}
+                            className="cyber-press flex-1 rounded-[3px] border border-[#3A404D] bg-[#171A1E] py-2 text-xs font-semibold text-[#EDE8DC] hover:border-[#22D3EE] hover:text-[#22D3EE]"
+                          >
+                            {t('btnOpenSheet')}
+                          </button>
+
+                          {!isA2 && (
+                            <button
+                              onClick={() => handleConvertFromSR6Sheet(sheet)}
+                              title={t('tooltipConvert')}
+                              className="cyber-press rounded-[3px] border border-[#E5A024]/40 bg-[#E5A024]/10 p-2 text-[#E5A024] hover:bg-[#E5A024] hover:text-[#0B0C0E]"
+                            >
+                              <ArrowRightLeft className="h-4 w-4" />
+                            </button>
+                          )}
+
+                          <button
+                            onClick={() => handleDuplicate(sheet)}
+                            title={t('tooltipDuplicate')}
+                            className="cyber-press rounded-[3px] border border-[#262A32] bg-[#080A0C] p-2 text-[#9A9589] hover:border-[#3A404D] hover:text-[#EDE8DC]"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </button>
+
+                          <button
+                            onClick={() => handleDelete(sheet.id)}
+                            title={t('tooltipDelete')}
+                            className="cyber-press rounded-[3px] border border-[#262A32] bg-[#080A0C] p-2 text-[#66625A] hover:border-rose-500/40 hover:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {activeTab === 'sheet' &&
+            activeSheet &&
+            (activeSheet.edition === 'anarchy2' ? (
+              <Anarchy2SheetView
+                character={activeSheet}
+                onChange={updateSheet}
+                onOpenDice={handleOpenDice}
+                onOpenCatalog={() => setActiveTab('catalog')}
+              />
+            ) : (
+              <SR6SheetView
+                character={activeSheet}
+                onChange={updateSheet}
+                onOpenDice={handleOpenDice}
+                onConvertToAnarchy2={handleConvertFromSR6Sheet}
+              />
+            ))}
+
+          {activeTab === 'converter' && (
+            <ConverterView
+              sr6Sheets={sr6Sheets}
+              initialSR6Id={converterSR6Id}
+              onSaveConverted={handleSaveConverted}
             />
-          ) : (
-            <SR6SheetView
-              character={activeSheet}
-              onChange={updateSheet}
-              onOpenDice={handleOpenDice}
-              onConvertToAnarchy2={handleConvertFromSR6Sheet}
+          )}
+
+          {activeTab === 'catalog' && (
+            <CatalogView
+              activeAnarchySheet={activeAnarchySheet}
+              activeSR6Sheet={activeSR6Sheet}
+              onAddCatalogItem={handleAddCatalogItem}
+              onAddSR6CatalogItem={handleAddSR6CatalogItem}
             />
-          ))}
+          )}
 
-        {activeTab === 'converter' && (
-          <ConverterView
-            sr6Sheets={sr6Sheets}
-            initialSR6Id={converterSR6Id}
-            onSaveConverted={handleSaveConverted}
-          />
-        )}
-
-        {activeTab === 'catalog' && (
-          <CatalogView
-            activeAnarchySheet={activeAnarchySheet}
-            activeSR6Sheet={activeSR6Sheet}
-            onAddCatalogItem={handleAddCatalogItem}
-            onAddSR6CatalogItem={handleAddSR6CatalogItem}
-          />
-        )}
-
-        {activeTab === 'reference' && <ReferenceView />}
+          {activeTab === 'reference' && <ReferenceView />}
         </div>
       </main>
 

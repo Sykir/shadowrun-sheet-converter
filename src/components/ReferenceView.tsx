@@ -95,17 +95,15 @@ export function ReferenceView() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="cyber-panel cyber-chamfer neon-cyan relative flex flex-col justify-between gap-4 overflow-hidden border-cyan-500/40 p-5 md:flex-row md:items-center">
-        <div
-          aria-hidden="true"
-          className="cyber-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent"
-        />
-        <div className="relative z-10">
-          <h1 className="font-display neon-text-cyan flex items-center gap-2.5 text-2xl font-bold uppercase tracking-wide text-cyan-400">
-            <Shield className="h-6 w-6" />
-            {lang === 'en' ? 'SR6 GM Screen & Tarot' : 'Aides de jeu SR6, Écran MJ & Tarot'}
+      <div className="codex-folio relative flex flex-col justify-between gap-4 rounded-[3px] border-t-2 border-t-[#22D3EE] p-5 md:flex-row md:items-center">
+        <div>
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold text-[#EDE8DC]">
+            <Shield className="h-6 w-6 text-[#22D3EE]" />
+            <span className="font-serif-codex">
+              {lang === 'en' ? 'SR6 GM Screen & Tarot' : 'Aides de jeu SR6, Écran MJ & Tarot'}
+            </span>
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-[#9A9589]">
             {lang === 'en'
               ? 'Official quick-reference tables from SR6 Core, Firing Squad, Hexagon Bazaar & Sixth World Tarot.'
               : 'Tables de référence rapides issues des Aides de jeu SR6 v1, Feu Nourri, Le Bazar de l’Hexagone et Le Guide du Tarot du Sixième Monde.'}
@@ -113,7 +111,7 @@ export function ReferenceView() {
         </div>
 
         <div className="relative z-10 w-full md:w-80">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-cyan-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#22D3EE]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -122,7 +120,7 @@ export function ReferenceView() {
                 ? 'Search status, IC, action, tradition, arcana…'
                 : 'Rechercher un état, CI, action d’Atout, tradition, arcane…'
             }
-            className="w-full rounded-xl border border-cyan-500/35 bg-zinc-950/90 py-2 pr-3 pl-9 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none"
+            className="w-full rounded-[3px] border border-[#3A404D] bg-[#080A0C] py-2 pr-3 pl-9 text-sm text-[#EDE8DC] placeholder:text-[#66625A] focus:border-[#22D3EE] focus:outline-none"
           />
         </div>
       </div>
@@ -133,10 +131,10 @@ export function ReferenceView() {
           <button
             key={cat.id}
             onClick={() => setActiveTab(cat.id)}
-            className={`cyber-press rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+            className={`cyber-press rounded-[3px] px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
               activeTab === cat.id
-                ? 'bg-cyan-500 text-zinc-950 shadow-md shadow-cyan-500/25'
-                : 'border border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-cyan-500/40'
+                ? 'bg-[#22D3EE] text-[#0B0C0E]'
+                : 'border border-[#262A32] bg-[#121417] text-[#9A9589] hover:border-[#3A404D] hover:text-[#EDE8DC]'
             }`}
           >
             {lang === 'en' ? cat.labelEn : cat.labelFr}
@@ -145,10 +143,10 @@ export function ReferenceView() {
 
         <button
           onClick={() => setActiveTab('tarot')}
-          className={`cyber-press flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
+          className={`cyber-press flex items-center gap-1.5 rounded-[3px] px-3.5 py-1.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 ${
             activeTab === 'tarot'
-              ? 'bg-violet-500 text-white shadow-md shadow-violet-500/30'
-              : 'border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20'
+              ? 'bg-[#E5A024] text-[#0B0C0E]'
+              : 'border border-[#E5A024]/40 bg-[#E5A024]/10 text-[#E5A024] hover:bg-[#E5A024]/20'
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
@@ -159,34 +157,34 @@ export function ReferenceView() {
       {/* Tarot Interactive Widget + Arcana Index */}
       {activeTab === 'tarot' ? (
         <div className="space-y-6">
-          <div className="cyber-panel neon-violet rounded-2xl border-violet-500/35 p-5">
+          <div className="codex-folio rounded-[3px] border-t-2 border-t-[#E5A024] p-5">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h2 className="font-display flex items-center gap-2 text-lg font-bold uppercase tracking-wider text-violet-300">
+                <h2 className="font-serif-codex flex items-center gap-2 text-xl font-semibold text-[#E5A024]">
                   <Layers className="h-5 w-5" />
                   Tirage du Tarot du Sixième Monde
                 </h2>
-                <p className="mt-1 text-xs text-zinc-400">
+                <p className="mt-1 text-xs text-[#9A9589]">
                   Tirage simple ou croix fondamentale (Racines/Branches de Nuyen : Soi matériel · Soi astral · Soi matriciel). Cliquez sur une lame pour la retourner.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => drawCards(1)}
-                  className="cyber-press rounded-lg border border-violet-400/50 bg-violet-500/20 px-3.5 py-2 text-xs font-bold text-violet-200 transition-colors hover:bg-violet-500 hover:text-white"
+                  className="cyber-press rounded-[3px] border border-[#E5A024]/60 bg-[#E5A024]/10 px-3.5 py-2 text-xs font-bold text-[#E5A024] transition-colors hover:bg-[#E5A024] hover:text-[#0B0C0E]"
                 >
                   Tirer 1 carte
                 </button>
                 <button
                   onClick={() => drawCards(3)}
-                  className="cyber-press rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-violet-500/25 transition-colors hover:bg-violet-500"
+                  className="cyber-press rounded-[3px] bg-[#E5A024] px-3.5 py-2 text-xs font-bold text-[#0B0C0E] transition-colors hover:brightness-110"
                 >
                   Tirage 3 cartes (Matériel · Astral · Matriciel)
                 </button>
                 {drawnSpread.length > 0 && (
                   <button
                     onClick={() => setDrawnSpread([])}
-                    className="cyber-press flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 hover:border-zinc-500"
+                    className="cyber-press flex items-center gap-1 rounded-[3px] border border-[#3A404D] bg-[#080A0C] px-3 py-2 text-xs text-[#9A9589] hover:text-[#EDE8DC]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> Réinitialiser
                   </button>
@@ -201,47 +199,47 @@ export function ReferenceView() {
                     key={`${slot.card.id}_${idx}`}
                     type="button"
                     onClick={() => toggleCardReveal(idx)}
-                    className="cyber-card-lift flex flex-col rounded-xl border border-violet-500/40 bg-zinc-950/90 p-4 text-left transition-colors hover:border-violet-400"
+                    className="cyber-card-lift flex flex-col rounded-[3px] border border-[#3A404D] bg-[#080A0C] p-4 text-left transition-colors hover:border-[#E5A024]"
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                      <span className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#E5A024]">
                         {slot.positionLabel}
                       </span>
                       <span
-                        className={`font-mono-num rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        className={`font-mono-num rounded-[2px] px-2 py-0.5 text-[10px] font-bold uppercase ${
                           slot.reversed
-                            ? 'bg-rose-500/20 text-rose-300'
-                            : 'bg-emerald-500/20 text-emerald-300'
+                            ? 'bg-[#E11D48]/15 text-[#FB7185]'
+                            : 'bg-emerald-500/15 text-emerald-300'
                         }`}
                       >
                         {slot.reversed ? 'À l’envers ↓' : 'À l’endroit ↑'}
                       </span>
                     </div>
-                    <p className="mb-2 text-[11px] text-zinc-500">{slot.positionDesc}</p>
+                    <p className="mb-2 text-[11px] text-[#66625A]">{slot.positionDesc}</p>
 
                     {slot.revealed ? (
-                      <div className="space-y-2 border-t border-zinc-800/80 pt-2.5">
+                      <div className="space-y-2 border-t border-[#262A32] pt-2.5">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-mono-num text-xs font-bold text-violet-400">
+                          <span className="font-mono-num text-xs font-bold text-[#E5A024]">
                             {slot.card.number}
                           </span>
-                          <h3 className="font-display text-base font-bold text-zinc-100">
+                          <h3 className="font-serif-codex text-lg font-semibold text-[#EDE8DC]">
                             {slot.card.name}
                           </h3>
                         </div>
-                        <p className="text-xs leading-relaxed text-zinc-300">
-                          <strong className="text-violet-300">
+                        <p className="text-xs leading-relaxed text-[#EDE8DC]/90">
+                          <strong className="text-[#E5A024]">
                             {slot.reversed ? 'Interprétation (À l’envers) : ' : 'Interprétation (À l’endroit) : '}
                           </strong>
                           {slot.reversed ? slot.card.reversed : slot.card.upright}
                         </p>
-                        <p className="text-[11px] leading-relaxed text-zinc-400">
+                        <p className="text-[11px] leading-relaxed text-[#9A9589]">
                           {slot.card.symbolism}
                         </p>
                         <RuleRefBadge citation={slot.card.sourceRef} />
                       </div>
                     ) : (
-                      <div className="flex h-32 items-center justify-center rounded-lg border border-dashed border-violet-500/40 bg-violet-950/20 text-xs font-semibold text-violet-300">
+                      <div className="flex h-32 items-center justify-center rounded-[3px] border border-dashed border-[#E5A024]/40 bg-[#121417] text-xs font-semibold text-[#E5A024]">
                         Cliquez pour révéler la lame…
                       </div>
                     )}
@@ -253,31 +251,31 @@ export function ReferenceView() {
 
           {/* Complete 22 Arcana Grimoire */}
           <div>
-            <h3 className="font-display mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-violet-300">
-              <BookOpen className="h-4 w-4" />
+            <h3 className="font-serif-codex mb-3 flex items-center gap-2 text-lg font-semibold text-[#EDE8DC]">
+              <BookOpen className="h-4 w-4 text-[#E5A024]" />
               Les 22 Arcanes Majeurs du Tarot ({filteredArcana.length})
             </h3>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredArcana.map((card) => (
                 <div
                   key={card.id}
-                  className="cyber-panel cyber-card-lift flex flex-col justify-between rounded-xl p-4 hover:border-violet-500/45"
+                  className="codex-folio cyber-card-lift flex flex-col justify-between rounded-[3px] p-4 hover:border-[#E5A024]/50"
                 >
                   <div>
-                    <div className="mb-2 flex items-baseline justify-between gap-2">
-                      <h4 className="font-display text-base font-bold text-zinc-100">
-                        <span className="font-mono-num mr-2 text-violet-400">{card.number}.</span>
+                    <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-[#262A32] pb-2">
+                      <h4 className="font-serif-codex text-base font-semibold text-[#EDE8DC]">
+                        <span className="font-mono-num mr-2 text-xs text-[#E5A024]">{card.number}.</span>
                         {card.name}
                       </h4>
                       <RuleRefBadge citation={card.sourceRef} />
                     </div>
-                    <p className="mb-2.5 text-xs leading-relaxed text-zinc-400">{card.symbolism}</p>
+                    <p className="mb-2.5 text-xs leading-relaxed text-[#9A9589]">{card.symbolism}</p>
                   </div>
-                  <div className="space-y-1.5 border-t border-zinc-800/80 pt-2 text-xs">
+                  <div className="space-y-1.5 border-t border-[#262A32] pt-2 text-xs">
                     <p className="text-emerald-300/90">
                       <span className="font-semibold">À l’endroit :</span> {card.upright}
                     </p>
-                    <p className="text-rose-300/90">
+                    <p className="text-[#FB7185]/90">
                       <span className="font-semibold">À l’envers :</span> {card.reversed}
                     </p>
                   </div>
@@ -290,20 +288,20 @@ export function ReferenceView() {
         <div className="space-y-5">
           {/* Category description banner */}
           {!q && (
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-[#9A9589]">
               {SR6_REFERENCE_CATEGORIES.find((c) => c.id === activeTab)?.descriptionFr}
             </p>
           )}
 
           {filteredTables.length === 0 ? (
-            <div className="cyber-panel rounded-xl p-8 text-center text-sm text-zinc-400">
+            <div className="codex-folio rounded-[3px] p-8 text-center text-sm text-[#9A9589]">
               Aucun résultat pour « {query} » dans les aides de jeu SR6.
             </div>
           ) : (
             filteredTables.map((table) => (
-              <div key={table.id} className="cyber-panel overflow-hidden rounded-2xl p-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-base font-bold uppercase tracking-wider text-cyan-300">
+              <div key={table.id} className="codex-folio overflow-hidden rounded-[3px] p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#262A32] pb-2.5">
+                  <h2 className="font-serif-codex text-lg font-semibold text-[#EDE8DC]">
                     {table.titleFr}
                   </h2>
                   <RuleRefBadge citation={table.sourceRef} />
@@ -311,22 +309,22 @@ export function ReferenceView() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400">
+                      <tr className="border-b border-[#262A32] font-mono text-[10px] uppercase tracking-wider text-[#9A9589]">
                         {table.columns.map((col, idx) => (
-                          <th key={idx} className="px-2.5 py-2 font-bold">
+                          <th key={idx} className="px-2.5 py-2 font-semibold">
                             {col}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/70">
+                    <tbody className="divide-y divide-[#262A32]">
                       {table.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-zinc-900/60">
+                        <tr key={rIdx} className="hover:bg-[#171A1E]">
                           {row.map((cell, cIdx) => (
                             <td
                               key={cIdx}
                               className={`px-2.5 py-2 align-top leading-relaxed ${
-                                cIdx === 0 ? 'font-semibold text-zinc-100' : 'text-zinc-300'
+                                cIdx === 0 ? 'font-semibold text-[#EDE8DC]' : 'text-[#9A9589]'
                               }`}
                             >
                               {cell}

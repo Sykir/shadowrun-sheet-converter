@@ -1,32 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --bg-void: #07080d;
-  --bg-panel: #0e1018;
-  --bg-inset: #090b11;
+  /* Codex & Terminal Materiality */
+  --bg-ink: #0B0C0E;
+  --bg-folio: #121417;
+  --bg-folio-elevated: #171A1E;
+  --bg-terminal: #080A0C;
 
-  --neon-anarchy: #f5a623;
-  --neon-sr6: #e83e8c;
-  --neon-matrix: #22d3ee;
+  --rule-hairline: #262A32;
+  --rule-strong: #3A404D;
 
+  --ink-ivory: #EDE8DC;
+  --ink-ash: #9A9589;
+  --ink-dim: #66625A;
+
+  /* Edition & Telemetry Inks (Zero Violet) */
+  --accent-brass: #E5A024;
+  --accent-carmine: #E11D48;
+  --accent-matrix: #22D3EE;
+
+  /* Legacy aliases mapped cleanly for existing sheet & modal views */
+  --bg-void: var(--bg-ink);
+  --bg-panel: var(--bg-folio);
+  --bg-inset: var(--bg-terminal);
+  --neon-anarchy: var(--accent-brass);
+  --neon-sr6: var(--accent-carmine);
+  --neon-matrix: var(--accent-matrix);
+
+  /* Typography */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Emil Kowalski Motion Discipline */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --dur-press: 120ms;
   --dur-ui: 180ms;
-  --dur-panel: 240ms;
-  --dur-drawer: 300ms;
+  --dur-panel: 220ms;
+  --dur-drawer: 280ms;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: var(--bg-void);
+    background-color: var(--bg-ink);
+    color: var(--ink-ivory);
     overflow-x: hidden;
   }
 
@@ -41,12 +63,17 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--neon-matrix);
+    outline: 2px solid var(--accent-matrix);
     outline-offset: 2px;
   }
 }
 
 /* ---------- TYPOGRAPHY HELPERS ---------- */
+
+.font-serif-codex {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
 
 .font-display {
   font-family: var(--font-display);
@@ -58,123 +85,79 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- CYBERPUNK ATMOSPHERE & SURFACES ---------- */
+/* ---------- CODEX & TERMINAL SURFACES ---------- */
 
+.codex-bg {
+  position: relative;
+  background-color: var(--bg-ink);
+  background-image:
+    radial-gradient(rgba(237, 232, 220, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.codex-spine {
+  background-color: #0E1013;
+  border-right: 1px solid var(--rule-hairline);
+  box-shadow: inset -12px 0 24px -16px rgba(0, 0, 0, 0.85);
+}
+
+.codex-folio {
+  background-color: var(--bg-folio);
+  border: 1px solid var(--rule-hairline);
+  box-shadow: inset 0 1px 0 rgba(237, 232, 220, 0.04);
+}
+
+.codex-terminal {
+  background-color: var(--bg-terminal);
+  border: 1px solid var(--rule-hairline);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* Compatibility surface class used by existing Sheet/Converter/Catalog views */
 .cyber-bg {
   position: relative;
-  background:
-    radial-gradient(circle at 12% 14%, rgba(245, 166, 35, 0.11), transparent 36%),
-    radial-gradient(circle at 88% 10%, rgba(232, 62, 140, 0.11), transparent 38%),
-    radial-gradient(circle at 50% 96%, rgba(34, 211, 238, 0.09), transparent 44%),
-    var(--bg-void);
-}
-
-/* Static lightweight grid — zero background-position animation */
-.cyber-grid {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 62, 140, 0.04) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 55%, transparent 100%);
-}
-
-.cyber-scanlines {
-  opacity: 0.5;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 3px,
-    rgba(255, 255, 255, 0.015) 3px,
-    rgba(255, 255, 255, 0.015) 4px
-  );
+  background-color: var(--bg-ink);
 }
 
 .cyber-panel {
-  background-color: rgba(14, 16, 24, 0.88);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background-color: var(--bg-folio);
+  box-shadow: inset 0 1px 0 rgba(237, 232, 220, 0.04);
 }
 
 .cyber-chamfer {
   clip-path: polygon(
     0 0,
-    calc(100% - 14px) 0,
-    100% 14px,
+    calc(100% - 12px) 0,
+    100% 12px,
     100% 100%,
-    14px 100%,
-    0 calc(100% - 14px)
+    12px 100%,
+    0 calc(100% - 12px)
   );
 }
 
-/* Cosmopolitan neon ticker */
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.cyber-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 38s linear infinite;
-}
-
-.cyber-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Focused neon glows (reserved for hero, active controls & primary CTAs) */
+/* Restrained editorial ink accents (replacing fuzzy neon blobs) */
 .neon-amber {
-  box-shadow:
-    0 0 18px rgba(245, 166, 35, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(229, 160, 36, 0.25);
 }
 
 .neon-fuchsia {
-  box-shadow:
-    0 0 18px rgba(232, 62, 140, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(225, 29, 72, 0.28);
 }
 
 .neon-cyan {
-  box-shadow:
-    0 0 18px rgba(34, 211, 238, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(34, 211, 238, 0.25);
 }
 
 .neon-text-amber {
-  text-shadow: 0 0 12px rgba(245, 166, 35, 0.48);
+  color: var(--accent-brass);
 }
 
 .neon-text-fuchsia {
-  text-shadow: 0 0 12px rgba(232, 62, 140, 0.48);
+  color: #FB7185;
 }
 
 .neon-text-cyan {
-  text-shadow: 0 0 10px rgba(34, 211, 238, 0.48);
-}
-
-/* Single horizon light sweep inside Hero (GPU transform only) */
-@keyframes horizonSweep {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.cyber-sweep {
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 1px;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.75), rgba(245, 166, 35, 0.75), transparent);
-  animation: horizonSweep 6.5s var(--ease-in-out) infinite;
+  color: var(--accent-matrix);
 }
 
 /* ---------- INTERACTION & MOTION (EMIL KOWALSKI DISCIPLINE) ---------- */
@@ -188,7 +171,7 @@
 }
 
 .cyber-press:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -196,7 +179,7 @@
     transition:
       transform var(--dur-ui) var(--ease-out),
       border-color var(--dur-ui) ease,
-      box-shadow var(--dur-ui) ease;
+      background-color var(--dur-ui) ease;
   }
 
   .cyber-card-lift:hover {
@@ -208,7 +191,7 @@
 @keyframes panelEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -245,7 +228,7 @@
 }
 
 .animate-modal-in {
-  animation: modalIn 200ms var(--ease-out) both;
+  animation: modalIn 190ms var(--ease-out) both;
 }
 
 @keyframes backdropIn {
@@ -264,7 +247,7 @@
 @keyframes dicePop {
   from {
     opacity: 0;
-    transform: scale(0.92) translateY(4px);
+    transform: scale(0.94) translateY(4px);
   }
   to {
     opacity: 1;
@@ -273,7 +256,7 @@
 }
 
 .animate-dice-pop {
-  animation: dicePop 190ms var(--ease-out) both;
+  animation: dicePop 180ms var(--ease-out) both;
 }
 
 @keyframes fadeIn {
@@ -286,14 +269,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cyber-marquee,
-  .cyber-sweep {
-    animation: none;
-  }
-
   .animate-panel-enter,
   .animate-drawer-in,
   .animate-modal-in,
+  .animate-backdrop-in,
   .animate-dice-pop {
     animation-name: fadeIn;
   }
@@ -306,18 +285,18 @@
 
 /* Scrollbars discrètes */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #07080d;
+  background: var(--bg-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27273a;
-  border-radius: 4px;
+  background: var(--rule-hairline);
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f5a623;
+  background: var(--accent-brass);
 }
 
 /* Styles d'impression PDF propres */
@@ -327,14 +306,13 @@
     margin: 10mm;
   }
   body,
+  .codex-bg,
   .cyber-bg {
     background: #ffffff !important;
     color: #111827 !important;
     font-size: 11px !important;
   }
-  .cyber-grid,
-  .cyber-scanlines,
-  .cyber-sweep,
+  .codex-spine,
   .no-print {
     display: none !important;
   }
