@@ -285,11 +285,15 @@ describe('Calculs de fiches & Lanceur de dés', () => {
         RES: 0,
       },
       armors: [{ id: 'a1', name: 'Veste pare-balles', defenseRating: 4 }],
-      augmentations: [{ id: 'c1', name: 'Réflexes câblés', type: 'cyberware', essenceCost: 1.5 }],
+      augmentations: [
+        { id: 'c1', name: 'Réflexes câblés', type: 'cyberware', essenceCost: 1.5 },
+        { id: 'c2', name: 'Datajack Deltaware', type: 'cyberware', essenceCost: 0.125 },
+        { id: 'c3', name: 'Biomoniteur', type: 'bioware', essenceCost: 0.25 },
+      ],
       physicalDamage: 4,
     })
     const derived = computeSR6Derived(sr6)
-    expect(derived.essence).toBe(4.5)
+    expect(derived.essence).toBe(4.125)
     expect(derived.physicalMonitorMax).toBe(11) // 8 + ceil(5/2)
     expect(derived.stunMonitorMax).toBe(10) // 8 + ceil(3/2)
     expect(derived.defenseRating).toBe(9) // CON 5 + Armure 4

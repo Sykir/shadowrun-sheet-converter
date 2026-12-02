@@ -776,7 +776,8 @@ export function SR6SheetView({
                   </select>
                   <input
                     type="number"
-                    step="0.1"
+                    inputMode="decimal"
+                    step="any"
                     min={0}
                     max={6}
                     value={aug.essenceCost}

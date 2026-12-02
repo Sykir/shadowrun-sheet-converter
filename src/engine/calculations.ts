@@ -24,7 +24,7 @@ export interface SR6DerivedStats {
 
 export function computeSR6Derived(char: SR6Character): SR6DerivedStats {
   const essenceLost = char.augmentations.reduce((sum, a) => sum + (a.essenceCost || 0), 0)
-  const essence = Math.max(0, Math.round((6 - essenceLost) * 100) / 100)
+  const essence = Math.max(0, Math.round((6 - essenceLost) * 1000) / 1000)
 
   const physicalMonitorMax = 8 + Math.ceil(char.attributes.CON / 2)
   const stunMonitorMax = 8 + Math.ceil(char.attributes.VOL / 2)
@@ -78,7 +78,7 @@ export interface Anarchy2DerivedStats {
 
 export function computeAnarchy2Derived(char: Anarchy2Character): Anarchy2DerivedStats {
   const essenceLost = char.assets.reduce((sum, a) => sum + (a.essenceCost || 0), 0)
-  const essence = Math.max(0, Math.round((6 - essenceLost) * 100) / 100)
+  const essence = Math.max(0, Math.round((6 - essenceLost) * 1000) / 1000)
 
   const totalAssetLevels = char.assets.reduce((sum, a) => sum + (a.level || 0), 0)
   const totalAssetCost = char.assets.reduce((sum, a) => sum + (a.costNuyen || 0), 0)

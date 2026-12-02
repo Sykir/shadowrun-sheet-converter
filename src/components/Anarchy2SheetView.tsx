@@ -1319,7 +1319,8 @@ export function Anarchy2SheetView({
                       ESS -:
                       <input
                         type="number"
-                        step="0.5"
+                        inputMode="decimal"
+                        step="any"
                         min={0}
                         max={6}
                         value={asset.essenceCost}
