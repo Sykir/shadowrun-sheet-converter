@@ -34,6 +34,7 @@ import type {
   ArchetypeProfile,
   CatalogItem,
   CharacterSheet,
+  SR6CatalogItem,
   SR6Character,
 } from './types/shadowrun'
 
@@ -61,6 +62,7 @@ export function App() {
   const activeSheet = sheets.find((s) => s.id === activeSheetId) || null
   const activeAnarchySheet =
     activeSheet && activeSheet.edition === 'anarchy2' ? activeSheet : null
+  const activeSR6Sheet = activeSheet && activeSheet.edition === 'sr6' ? activeSheet : null
   const sr6Sheets = sheets.filter((s): s is SR6Character => s.edition === 'sr6')
 
   const updateSheet = (updated: CharacterSheet) => {
@@ -210,6 +212,76 @@ export function App() {
           matrixArmorBonus: item.matrixArmorBonus,
         },
       ]
+    }
+
+    updateSheet(updated)
+  }
+
+  const handleAddSR6CatalogItem = (item: SR6CatalogItem) => {
+    if (!activeSR6Sheet) return
+    const displayName = lang === 'en' && item.nameEn ? item.nameEn : item.name
+    const displayEffect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
+    const updated: SR6Character = {
+      ...activeSR6Sheet,
+      updatedAt: new Date().toISOString(),
+    }
+
+    if (item.section === 'armes') {
+      updated.weapons = [
+        ...updated.weapons,
+        {
+          id: `w_${Date.now()}`,
+          name: displayName,
+          category: item.weaponCategory || 'Arme',
+          damage: item.damage || '3P',
+          attackRatings: item.attackRatings || '10/8/6/-/-',
+          modes: item.modes,
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+    } else if (item.section === 'armures') {
+      updated.armors = [
+        ...updated.armors,
+        {
+          id: `ar_${Date.now()}`,
+          name: displayName,
+          defenseRating: item.defenseRating ?? 2,
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+    } else if (item.section === 'augmentations') {
+      updated.augmentations = [
+        ...updated.augmentations,
+        {
+          id: `aug_${Date.now()}`,
+          name: displayName,
+          type: item.augType || 'cyberware',
+          essenceCost: item.essenceCost ?? 0.5,
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+    } else if (item.section === 'traits') {
+      updated.qualities = [
+        ...updated.qualities,
+        {
+          id: `q_${Date.now()}`,
+          name: displayName,
+          type: item.qualityType || 'avantage',
+          description: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+    } else if (item.section === 'magie') {
+      updated.spellsAndPowers = [
+        ...updated.spellsAndPowers,
+        {
+          id: `sp_${Date.now()}`,
+          name: displayName,
+          category: item.spellCategory || 'sort',
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+    } else {
+      updated.gear = [...updated.gear, `${displayName} (${item.sourceRef})`]
     }
 
     updateSheet(updated)
@@ -599,7 +671,9 @@ export function App() {
         {activeTab === 'catalog' && (
           <CatalogView
             activeAnarchySheet={activeAnarchySheet}
+            activeSR6Sheet={activeSR6Sheet}
             onAddCatalogItem={handleAddCatalogItem}
+            onAddSR6CatalogItem={handleAddSR6CatalogItem}
           />
         )}
       </main>

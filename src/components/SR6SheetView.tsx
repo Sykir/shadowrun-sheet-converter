@@ -18,10 +18,17 @@ import { METATYPES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
 import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
-import type { ArchetypeProfile, CatalogItem, Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
-import { CatalogPickerModal } from './CatalogPickerModal'
+import type {
+  ArchetypeProfile,
+  Metatype,
+  SR6AttributeKey,
+  SR6CatalogItem,
+  SR6CatalogSection,
+  SR6Character,
+} from '../types/shadowrun'
 import type { DiceRollPreset } from './DiceRollerModal'
 import { RuleRefBadge } from './RuleRefBadge'
+import { SR6CatalogPickerModal } from './SR6CatalogPickerModal'
 
 interface SR6SheetViewProps {
   character: SR6Character
@@ -53,7 +60,7 @@ export function SR6SheetView({
   const { lang, t } = useI18n()
   const [pickerState, setPickerState] = useState<{
     open: boolean
-    sections?: CatalogItem['section'][]
+    sections?: SR6CatalogSection[]
     title?: string
   }>({ open: false })
   const derived = computeSR6Derived(character)
@@ -73,7 +80,7 @@ export function SR6SheetView({
     })
   }
 
-  const handlePickFromLibrary = (item: CatalogItem) => {
+  const handlePickFromLibrary = (item: SR6CatalogItem) => {
     const displayName = lang === 'en' && item.nameEn ? item.nameEn : item.name
     const displayEffect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
 
@@ -84,9 +91,10 @@ export function SR6SheetView({
           {
             id: `w_${Date.now()}`,
             name: displayName,
-            category: 'Bibliothèque',
-            damage: `${item.damage || '3'}P`,
-            attackRatings: '10/8/6/-/-',
+            category: item.weaponCategory || 'Arme',
+            damage: item.damage || '3P',
+            attackRatings: item.attackRatings || '10/8/6/-/-',
+            modes: item.modes,
             notes: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
@@ -98,53 +106,44 @@ export function SR6SheetView({
           {
             id: `ar_${Date.now()}`,
             name: displayName,
-            defenseRating: item.armorRating ?? 2,
+            defenseRating: item.defenseRating ?? 2,
             notes: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
       })
-    } else if (item.section === 'cyberware' || item.section === 'bioware') {
+    } else if (item.section === 'augmentations') {
       patch({
         augmentations: [
           ...character.augmentations,
           {
             id: `aug_${Date.now()}`,
             name: displayName,
-            type: item.section,
-            essenceCost: item.essenceCost ?? (item.section === 'bioware' ? 0.5 : 1),
+            type: item.augType || 'cyberware',
+            essenceCost: item.essenceCost ?? 0.5,
             notes: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
       })
-    } else if (item.section === 'traits' || item.section === 'esprits_mentors') {
+    } else if (item.section === 'traits') {
       patch({
         qualities: [
           ...character.qualities,
           {
             id: `q_${Date.now()}`,
             name: displayName,
-            type: 'avantage',
+            type: item.qualityType || 'avantage',
             description: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
       })
-    } else if (
-      item.section === 'sorts' ||
-      item.section === 'pouvoirs_adepte' ||
-      item.section === 'formes_complexes'
-    ) {
+    } else if (item.section === 'magie') {
       patch({
         spellsAndPowers: [
           ...character.spellsAndPowers,
           {
             id: `sp_${Date.now()}`,
             name: displayName,
-            category:
-              item.section === 'pouvoirs_adepte'
-                ? 'pouvoir_adepte'
-                : item.section === 'formes_complexes'
-                  ? 'forme_complexe'
-                  : 'sort',
+            category: item.spellCategory || 'sort',
             notes: `${displayEffect} [${item.sourceRef}]`,
           },
         ],
@@ -687,8 +686,8 @@ export function SR6SheetView({
                   onClick={() =>
                     setPickerState({
                       open: true,
-                      sections: ['cyberware', 'bioware'],
-                      title: lang === 'en' ? 'Augmentations Library' : 'Bibliothèque Cyberware & Bioware',
+                      sections: ['augmentations'],
+                      title: lang === 'en' ? 'SR6 Augmentations Library' : 'Bibliothèque Cyberware & Bioware SR6',
                     })
                   }
                   className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
@@ -791,8 +790,8 @@ export function SR6SheetView({
                   onClick={() =>
                     setPickerState({
                       open: true,
-                      sections: ['traits', 'esprits_mentors'],
-                      title: lang === 'en' ? 'Qualities Library' : 'Bibliothèque Traits & Mentors',
+                      sections: ['traits'],
+                      title: lang === 'en' ? 'SR6 Qualities Library' : 'Bibliothèque Traits SR6',
                     })
                   }
                   className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
@@ -1078,7 +1077,7 @@ export function SR6SheetView({
         </div>
       </div>
 
-      <CatalogPickerModal
+      <SR6CatalogPickerModal
         isOpen={pickerState.open}
         onClose={() => setPickerState({ open: false })}
         allowedSections={pickerState.sections}

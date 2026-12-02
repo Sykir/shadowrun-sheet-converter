@@ -173,6 +173,43 @@ export interface AnarchyAsset {
   matrixArmorBonus?: number
 }
 
+export type SR6CatalogSection =
+  | 'traits'
+  | 'armes'
+  | 'armures'
+  | 'augmentations'
+  | 'magie'
+  | 'matrice'
+  | 'rigging'
+  | 'equipement'
+
+export interface SR6CatalogItem {
+  id: string
+  name: string
+  nameEn?: string
+  section: SR6CatalogSection
+  costNuyen?: number
+  karmaCost?: number
+  availability?: string
+  // Traits
+  qualityType?: 'avantage' | 'defaut'
+  // Armes
+  weaponCategory?: string
+  damage?: string
+  attackRatings?: string
+  modes?: string
+  // Armures
+  defenseRating?: number
+  // Augmentations
+  augType?: 'cyberware' | 'bioware'
+  essenceCost?: number
+  // Magie / Résonance
+  spellCategory?: 'sort' | 'pouvoir_adepte' | 'forme_complexe'
+  effect: string
+  effectEn?: string
+  sourceRef: string
+}
+
 export interface AnarchySpecialization {
   id: string
   name: string
