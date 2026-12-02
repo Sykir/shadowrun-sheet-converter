@@ -1,5 +1,6 @@
 import {
   ArrowRightLeft,
+  BookOpen,
   Dices,
   Download,
   Plus,
@@ -7,6 +8,7 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
+import { useState } from 'react'
 import {
   ARCHETYPE_PROFILES,
   detectArchetypeProfile,
@@ -16,7 +18,8 @@ import { METATYPES } from '../data/rules'
 import { computeSR6Derived } from '../engine/calculations'
 import { localizeAttr, localizeMetatype, localizeSkill, useI18n } from '../i18n/translations'
 import { exportJsonFile } from '../store/storage'
-import type { ArchetypeProfile, Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
+import type { ArchetypeProfile, CatalogItem, Metatype, SR6AttributeKey, SR6Character } from '../types/shadowrun'
+import { CatalogPickerModal } from './CatalogPickerModal'
 import type { DiceRollPreset } from './DiceRollerModal'
 import { RuleRefBadge } from './RuleRefBadge'
 
@@ -48,6 +51,11 @@ export function SR6SheetView({
   onConvertToAnarchy2,
 }: SR6SheetViewProps) {
   const { lang, t } = useI18n()
+  const [pickerState, setPickerState] = useState<{
+    open: boolean
+    sections?: CatalogItem['section'][]
+    title?: string
+  }>({ open: false })
   const derived = computeSR6Derived(character)
   const activeProfile = detectArchetypeProfile(character)
   const profileMeta = getArchetypeMeta(activeProfile)
@@ -63,6 +71,89 @@ export function SR6SheetView({
       ...partial,
       updatedAt: new Date().toISOString(),
     })
+  }
+
+  const handlePickFromLibrary = (item: CatalogItem) => {
+    const displayName = lang === 'en' && item.nameEn ? item.nameEn : item.name
+    const displayEffect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
+
+    if (item.section === 'armes') {
+      patch({
+        weapons: [
+          ...character.weapons,
+          {
+            id: `w_${Date.now()}`,
+            name: displayName,
+            category: 'Bibliothèque',
+            damage: `${item.damage || '3'}P`,
+            attackRatings: '10/8/6/-/-',
+            notes: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else if (item.section === 'armures') {
+      patch({
+        armors: [
+          ...character.armors,
+          {
+            id: `ar_${Date.now()}`,
+            name: displayName,
+            defenseRating: item.armorRating ?? 2,
+            notes: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else if (item.section === 'cyberware' || item.section === 'bioware') {
+      patch({
+        augmentations: [
+          ...character.augmentations,
+          {
+            id: `aug_${Date.now()}`,
+            name: displayName,
+            type: item.section,
+            essenceCost: item.essenceCost ?? (item.section === 'bioware' ? 0.5 : 1),
+            notes: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else if (item.section === 'traits' || item.section === 'esprits_mentors') {
+      patch({
+        qualities: [
+          ...character.qualities,
+          {
+            id: `q_${Date.now()}`,
+            name: displayName,
+            type: 'avantage',
+            description: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else if (
+      item.section === 'sorts' ||
+      item.section === 'pouvoirs_adepte' ||
+      item.section === 'formes_complexes'
+    ) {
+      patch({
+        spellsAndPowers: [
+          ...character.spellsAndPowers,
+          {
+            id: `sp_${Date.now()}`,
+            name: displayName,
+            category:
+              item.section === 'pouvoirs_adepte'
+                ? 'pouvoir_adepte'
+                : item.section === 'formes_complexes'
+                  ? 'forme_complexe'
+                  : 'sort',
+            notes: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else {
+      patch({
+        gear: [...character.gear, `${displayName} (${item.sourceRef})`],
+      })
+    }
   }
 
   return (
@@ -430,27 +521,41 @@ export function SR6SheetView({
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="text-sm font-black uppercase tracking-wider text-fuchsia-400">
-                  Armes
+                  {t('weapons')}
                 </h2>
-                <button
-                  onClick={() =>
-                    patch({
-                      weapons: [
-                        ...character.weapons,
-                        {
-                          id: `w_${Date.now()}`,
-                          name: 'Nouvelle arme',
-                          category: 'Pistolet',
-                          damage: '3P',
-                          attackRatings: '10/8/-/-/-',
-                        },
-                      ],
-                    })
-                  }
-                  className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter
-                </button>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setPickerState({
+                        open: true,
+                        sections: ['armes'],
+                        title: lang === 'en' ? 'Weapons Library' : 'Bibliothèque d’armes',
+                      })
+                    }
+                    className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                  >
+                    <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                  </button>
+                  <button
+                    onClick={() =>
+                      patch({
+                        weapons: [
+                          ...character.weapons,
+                          {
+                            id: `w_${Date.now()}`,
+                            name: 'Nouvelle arme',
+                            category: 'Pistolet',
+                            damage: '3P',
+                            attackRatings: '10/8/-/-/-',
+                          },
+                        ],
+                      })
+                    }
+                    className="flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                  </button>
+                </div>
               </div>
               <div className="space-y-2">
                 {character.weapons.map((w) => (
@@ -575,26 +680,40 @@ export function SR6SheetView({
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-wider text-fuchsia-400">
-                Augmentations (Essence : {derived.essence})
+                {t('sr6Augmentations')} (Essence : {derived.essence})
               </h2>
-              <button
-                onClick={() =>
-                  patch({
-                    augmentations: [
-                      ...character.augmentations,
-                      {
-                        id: `aug_${Date.now()}`,
-                        name: 'Nouvel implant',
-                        type: 'cyberware',
-                        essenceCost: 0.5,
-                      },
-                    ],
-                  })
-                }
-                className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
-              >
-                <Plus className="h-3.5 w-3.5" /> Ajouter
-              </button>
+              <div className="no-print flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setPickerState({
+                      open: true,
+                      sections: ['cyberware', 'bioware'],
+                      title: lang === 'en' ? 'Augmentations Library' : 'Bibliothèque Cyberware & Bioware',
+                    })
+                  }
+                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                >
+                  <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                </button>
+                <button
+                  onClick={() =>
+                    patch({
+                      augmentations: [
+                        ...character.augmentations,
+                        {
+                          id: `aug_${Date.now()}`,
+                          name: 'Nouvel implant',
+                          type: 'cyberware',
+                          essenceCost: 0.5,
+                        },
+                      ],
+                    })
+                  }
+                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
+                >
+                  <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                </button>
+              </div>
             </div>
             <div className="space-y-2">
               {character.augmentations.map((aug) => (
@@ -665,21 +784,35 @@ export function SR6SheetView({
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-wider text-fuchsia-400">
-                Traits (Avantages / Défauts)
+                {t('sr6Qualities')}
               </h2>
-              <button
-                onClick={() =>
-                  patch({
-                    qualities: [
-                      ...character.qualities,
-                      { id: `q_${Date.now()}`, name: 'Nouveau trait', type: 'avantage', description: '' },
-                    ],
-                  })
-                }
-                className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
-              >
-                <Plus className="h-3.5 w-3.5" /> Ajouter
-              </button>
+              <div className="no-print flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setPickerState({
+                      open: true,
+                      sections: ['traits', 'esprits_mentors'],
+                      title: lang === 'en' ? 'Qualities Library' : 'Bibliothèque Traits & Mentors',
+                    })
+                  }
+                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                >
+                  <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                </button>
+                <button
+                  onClick={() =>
+                    patch({
+                      qualities: [
+                        ...character.qualities,
+                        { id: `q_${Date.now()}`, name: 'Nouveau trait', type: 'avantage', description: '' },
+                      ],
+                    })
+                  }
+                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-fuchsia-400"
+                >
+                  <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                </button>
+              </div>
             </div>
             <div className="space-y-2">
               {character.qualities.map((q) => (
@@ -944,6 +1077,14 @@ export function SR6SheetView({
           ))}
         </div>
       </div>
+
+      <CatalogPickerModal
+        isOpen={pickerState.open}
+        onClose={() => setPickerState({ open: false })}
+        allowedSections={pickerState.sections}
+        title={pickerState.title}
+        onPick={handlePickFromLibrary}
+      />
     </div>
   )
 }

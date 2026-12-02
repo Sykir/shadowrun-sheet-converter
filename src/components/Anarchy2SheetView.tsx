@@ -33,9 +33,11 @@ import type {
   AnarchyAttributeKey,
   AnarchySpecialization,
   ArchetypeProfile,
+  CatalogItem,
   Metatype,
 } from '../types/shadowrun'
 import { ArchetypeFocusPanel } from './ArchetypeFocusPanel'
+import { CatalogPickerModal } from './CatalogPickerModal'
 import type { DiceRollPreset } from './DiceRollerModal'
 import { RuleRefBadge } from './RuleRefBadge'
 
@@ -82,6 +84,11 @@ export function Anarchy2SheetView({
   const [newSpecSkillId, setNewSpecSkillId] = useState<string | null>(null)
   const [newSpecName, setNewSpecName] = useState('')
   const [newSpecAttr, setNewSpecAttr] = useState<AnarchyAttributeKey | ''>('')
+  const [pickerState, setPickerState] = useState<{
+    open: boolean
+    sections?: CatalogItem['section'][]
+    title?: string
+  }>({ open: false })
 
   const derived = computeAnarchy2Derived(character)
   const metaCfg = ANARCHY2_METATYPES[character.metatype]
@@ -219,6 +226,127 @@ export function Anarchy2SheetView({
     const cur = character.wounds[kind]
     const next = idx + 1 === cur ? idx : idx + 1
     patch({ wounds: { ...character.wounds, [kind]: next } })
+  }
+
+  const handlePickFromLibrary = (item: CatalogItem) => {
+    const displayName = lang === 'en' && item.nameEn ? item.nameEn : item.name
+    const displayEffect = lang === 'en' && item.effectEn ? item.effectEn : item.effect
+
+    if (item.section === 'sorts' || item.section === 'formes_complexes') {
+      patch({
+        spells: [
+          ...character.spells,
+          {
+            id: `sp_${Date.now()}`,
+            name: displayName,
+            kind: item.section === 'formes_complexes' ? 'forme_complexe' : 'sort',
+            type: item.spellType || 'Sort',
+            threshold: item.spellThreshold || '0',
+            effect: `${displayEffect} [${item.sourceRef}]`,
+          },
+        ],
+      })
+    } else if (item.section === 'armes' && item.damage) {
+      const nextWeapons = [
+        ...character.weapons,
+        {
+          id: `wpn_${Date.now()}`,
+          name: displayName,
+          category: 'Bibliothèque',
+          damage: item.damage,
+          ranges: item.ranges || '[OK/OK/Dés/–]',
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+      const nextAssets =
+        item.level > 0
+          ? [
+              ...character.assets,
+              {
+                id: `as_${Date.now()}`,
+                name: displayName,
+                category: 'arme' as AnarchyAssetCategory,
+                level: item.level,
+                costNuyen: item.costNuyen,
+                essenceCost: item.essenceCost || 0,
+                description: displayEffect,
+                sourceRef: item.sourceRef,
+                rrBonuses: item.rrBonuses,
+              },
+            ]
+          : character.assets
+      patch({ weapons: nextWeapons, assets: nextAssets })
+    } else if (item.section === 'armures' && item.armorRating !== undefined) {
+      const nextArmors = [
+        ...character.armors,
+        {
+          id: `arm_${Date.now()}`,
+          name: displayName,
+          rating: item.armorRating,
+          notes: `${displayEffect} [${item.sourceRef}]`,
+        },
+      ]
+      const nextAssets =
+        item.level > 0
+          ? [
+              ...character.assets,
+              {
+                id: `as_${Date.now()}`,
+                name: displayName,
+                category: 'armure' as AnarchyAssetCategory,
+                level: item.level,
+                costNuyen: item.costNuyen,
+                essenceCost: 0,
+                description: displayEffect,
+                sourceRef: item.sourceRef,
+                rrBonuses: item.rrBonuses,
+              },
+            ]
+          : character.assets
+      patch({ armors: nextArmors, assets: nextAssets })
+    } else if (item.section === 'materiel' || item.section === 'medtech') {
+      patch({
+        gear: [...character.gear, `${displayName} (${item.sourceRef})`],
+        assets:
+          item.level > 0 || (item.rrBonuses && item.rrBonuses.length > 0)
+            ? [
+                ...character.assets,
+                {
+                  id: `as_${Date.now()}`,
+                  name: displayName,
+                  category: item.assetCategory,
+                  level: item.level,
+                  costNuyen: item.costNuyen,
+                  essenceCost: 0,
+                  description: displayEffect,
+                  sourceRef: item.sourceRef,
+                  rrBonuses: item.rrBonuses,
+                },
+              ]
+            : character.assets,
+      })
+    } else {
+      patch({
+        assets: [
+          ...character.assets,
+          {
+            id: `as_${Date.now()}`,
+            name: displayName,
+            category: item.assetCategory,
+            level: item.level,
+            costNuyen: item.costNuyen,
+            essenceCost: item.essenceCost || 0,
+            description: displayEffect,
+            sourceRef: item.sourceRef,
+            rrBonuses: item.rrBonuses,
+            extraLightWound: item.extraLightWound,
+            extraSevereWound: item.extraSevereWound,
+            armorBonus: item.armorBonus,
+            matrixArmorBonus: item.matrixArmorBonus,
+          },
+        ],
+      })
+    }
   }
 
   return (
@@ -673,25 +801,39 @@ export function Anarchy2SheetView({
                 </h2>
                 <RuleRefBadge citation="SRA2 p. 142–152" />
               </div>
-              <button
-                onClick={() =>
-                  patch({
-                    weapons: [
-                      ...character.weapons,
-                      {
-                        id: `wpn_${Date.now()}`,
-                        name: 'Nouvelle arme',
-                        category: 'Pistolet',
-                        damage: '5',
-                        ranges: '[OK/OK/Dés/–]',
-                      },
-                    ],
-                  })
-                }
-                className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
-              >
-                <Plus className="h-3.5 w-3.5" /> Ajouter
-              </button>
+              <div className="no-print flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setPickerState({
+                      open: true,
+                      sections: ['armes'],
+                      title: lang === 'en' ? 'Weapons Library' : 'Bibliothèque d’armes',
+                    })
+                  }
+                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                >
+                  <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                </button>
+                <button
+                  onClick={() =>
+                    patch({
+                      weapons: [
+                        ...character.weapons,
+                        {
+                          id: `wpn_${Date.now()}`,
+                          name: 'Nouvelle arme',
+                          category: 'Pistolet',
+                          damage: '5',
+                          ranges: '[OK/OK/Dés/–]',
+                        },
+                      ],
+                    })
+                  }
+                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                >
+                  <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                </button>
+              </div>
             </div>
             <div className="space-y-2">
               {character.weapons.map((w) => (
@@ -758,19 +900,33 @@ export function Anarchy2SheetView({
                 </h2>
                 <RuleRefBadge citation="SRA2 p. 148–149" />
               </div>
-              <button
-                onClick={() =>
-                  patch({
-                    armors: [
-                      ...character.armors,
-                      { id: `arm_${Date.now()}`, name: 'Protection légère', rating: 3 },
-                    ],
-                  })
-                }
-                className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
-              >
-                <Plus className="h-3.5 w-3.5" /> Armure
-              </button>
+              <div className="no-print flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    setPickerState({
+                      open: true,
+                      sections: ['armures'],
+                      title: lang === 'en' ? 'Armor Library' : 'Bibliothèque d’armures',
+                    })
+                  }
+                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                >
+                  <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                </button>
+                <button
+                  onClick={() =>
+                    patch({
+                      armors: [
+                        ...character.armors,
+                        { id: `arm_${Date.now()}`, name: 'Protection légère', rating: 3 },
+                      ],
+                    })
+                  }
+                  className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                >
+                  <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                </button>
+              </div>
             </div>
 
             {/* Armors editor */}
@@ -1072,20 +1228,36 @@ export function Anarchy2SheetView({
           <div className="print-card rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                Atouts ({character.assets.length})
+                {t('a2AssetsTitle')} ({character.assets.length})
               </h2>
               <div className="no-print flex gap-2">
                 <button
-                  onClick={onOpenCatalog}
-                  className="text-xs text-amber-300 hover:underline"
+                  onClick={() =>
+                    setPickerState({
+                      open: true,
+                      sections: [
+                        'traits',
+                        'cyberware',
+                        'bioware',
+                        'cyberdecks',
+                        'pouvoirs_adepte',
+                        'focus',
+                        'esprits_mentors',
+                        'vehicules_drones',
+                        'drogues',
+                      ],
+                      title: lang === 'en' ? 'Amps, Cyberware & Traits Library' : 'Bibliothèque Atouts, Cyber & Traits',
+                    })
+                  }
+                  className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
                 >
-                  Catalogue
+                  <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
                 </button>
                 <button
                   onClick={addAsset}
                   className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Libre
+                  <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
                 </button>
               </div>
             </div>
@@ -1176,14 +1348,28 @@ export function Anarchy2SheetView({
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="text-sm font-black uppercase tracking-wider text-amber-400">
-                  Équipements
+                  {t('gear')}
                 </h2>
-                <button
-                  onClick={() => addListItem('gear', 'Nouvel équipement')}
-                  className="no-print flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter
-                </button>
+                <div className="no-print flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setPickerState({
+                        open: true,
+                        sections: ['materiel', 'medtech', 'drogues'],
+                        title: lang === 'en' ? 'Gear & Medtech Library' : 'Bibliothèque Équipements & Medtech',
+                      })
+                    }
+                    className="flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-zinc-950"
+                  >
+                    <BookOpen className="h-3 w-3" /> {lang === 'en' ? 'Library' : 'Bibliothèque'}
+                  </button>
+                  <button
+                    onClick={() => addListItem('gear', 'Nouvel équipement')}
+                    className="flex items-center gap-1 text-xs text-zinc-400 hover:text-amber-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> {t('btnFreeAdd')}
+                  </button>
+                </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {character.gear.map((g, idx) => (
@@ -1222,6 +1408,14 @@ export function Anarchy2SheetView({
           </div>
         </div>
       </div>
+
+      <CatalogPickerModal
+        isOpen={pickerState.open}
+        onClose={() => setPickerState({ open: false })}
+        allowedSections={pickerState.sections}
+        title={pickerState.title}
+        onPick={handlePickFromLibrary}
+      />
     </div>
   )
 }
